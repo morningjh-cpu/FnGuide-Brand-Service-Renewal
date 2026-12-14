@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CompanyWise 어닝스캘린더 · 월간 — 시안</title><link rel="icon" href="assets/favicon/fn.ico?v=20261214b" sizes="48x48"><link rel="icon" href="assets/favicon/fn.svg?v=20261214b" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/favicon/fn-apple.png?v=20261214b"><!-- 파비콘: BIM ds/assets/favicon 의 Fn 모양, 바탕은 B2B 계약상품 색 #1C1C3A (BIM 색 표, 사용자 12-14) --><link rel="stylesheet" href="assets/site.css"></head>
+<body class="bg-white">
+
+<header class="bg-white border-b border-surface-2">
+  <div class="max-w-[1360px] mx-auto px-5 lg:px-8 h-14 flex items-center gap-6">
+    <a href="#" class="shrink-0"><img src="assets/logo/companywise.svg" alt="CompanyWise" height="22" style="height:22px;width:auto"></a>
+    <nav aria-label="메인 메뉴" class="hidden lg:flex flex-1 justify-center"><a href="c-a.html" class="px-3 py-2 text-[15px] text-ink-2 hover:text-ink" >기업모니터</a><a href="c-a-etf.html" class="px-3 py-2 text-[15px] text-ink-2 hover:text-ink" >ETF/ETN</a><a href="c-a-earn-1.html" class="px-3 py-2 text-[15px] text-ink-2 hover:text-ink" >어닝스모니터</a><a href="c-a-rank-1.html" class="px-3 py-2 text-[15px] text-ink-2 hover:text-ink" >랭킹정보</a><a href="c-a-addr-1.html" class="px-3 py-2 text-[15px] text-ink-2 hover:text-ink" >부가정보</a><a href="c-a-cal.html" class="px-3 py-2 text-[15px] font-semibold text-[#00ADEF]" aria-current="page">어닝스캘린더</a></nav><!-- 메뉴 가운데 (사용자 12-13) -->
+    <form role="search" class="relative ml-auto lg:ml-0 w-[260px] hidden md:block" onsubmit="return false"><label for="q" class="sr-only">종목명, 종목코드 검색</label><input id="q" type="search" placeholder="종목명, 종목코드 검색" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-ac" data-ac class="w-full h-10 rounded-full pl-4 pr-10 text-[14px] bg-surface text-ink placeholder:text-ink-3"><span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div id="q-ac" role="listbox" aria-label="검색 결과" class="ac" hidden></div></form>  <!-- 종목검색 260px (사용자 12-14) -->
+    <div class="ml-auto md:ml-0 flex items-center -mr-2 lg:hidden"><!-- 폰·태블릿: 검색·메뉴 단추 (사용자 12-13) -->
+      <button type="button" class="md:hidden w-11 h-11 grid place-items-center rounded-full hover:bg-surface" aria-label="검색 열기" aria-expanded="false" aria-controls="m-search" data-toggle="m-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button type="button" class="w-11 h-11 grid place-items-center rounded-full hover:bg-surface" aria-label="메뉴 열기" aria-expanded="false" aria-controls="m-menu" data-toggle="m-menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" data-open><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" data-close style="display:none"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div id="m-search" class="md:hidden px-5 pb-3" hidden><form role="search" class="relative " onsubmit="return false"><label for="q-m" class="sr-only">종목명, 종목코드 검색</label><input id="q-m" type="search" placeholder="종목명, 종목코드 검색" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-m-ac" data-ac class="w-full h-10 rounded-full pl-4 pr-10 text-[14px] bg-surface text-ink placeholder:text-ink-3"><span class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div id="q-m-ac" role="listbox" aria-label="검색 결과" class="ac" hidden></div></form></div>
+  <nav id="m-menu" class="lg:hidden border-t border-surface-2" aria-label="메인 메뉴" hidden><ul class="max-w-[1360px] mx-auto px-5 py-2"><li><a href="c-a.html" class="flex items-center gap-3 h-12 text-[16px] text-ink-2" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>기업모니터</a></li><li><a href="c-a-etf.html" class="flex items-center gap-3 h-12 text-[16px] text-ink-2" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>ETF/ETN</a></li><li><a href="c-a-earn-1.html" class="flex items-center gap-3 h-12 text-[16px] text-ink-2" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>어닝스모니터</a></li><li><a href="c-a-rank-1.html" class="flex items-center gap-3 h-12 text-[16px] text-ink-2" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/></svg>랭킹정보</a></li><li><a href="c-a-addr-1.html" class="flex items-center gap-3 h-12 text-[16px] text-ink-2" ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>부가정보</a></li><li><a href="c-a-cal.html" class="flex items-center gap-3 h-12 text-[16px] font-semibold text-[#00ADEF]" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>어닝스캘린더</a></li></ul></nav>
+</header>
+<main>
+  <section class="bg-ink text-white"><div class="max-w-[1360px] mx-auto px-5 lg:px-8 py-8"><h1 class="text-[28px] leading-none font-bold tracking-[-.02em]">어닝스캘린더</h1><p class="text-[14px] text-white/65 mt-3">상장기업 실적 발표 일정과 서프라이즈·쇼크</p></div></section>
+  <div class="max-w-[1360px] mx-auto px-5 lg:px-8 pb-24"><div class="mt-6"><section class="rounded-xl border border-surface-2 bg-white p-6 "><div class="flex flex-wrap justify-between items-center gap-4"><div class="flex items-center gap-2"><button type="button" class="w-9 h-9 grid place-items-center rounded-full hover:bg-surface" aria-label="이전 달">‹</button><span class="text-[20px] font-bold num">2026.10</span><button type="button" class="w-9 h-9 grid place-items-center rounded-full hover:bg-surface" aria-label="다음 달">›</button><button type="button" class="ml-1 h-8 px-3 rounded-full border border-surface-2 text-[13px]">오늘</button><button type="button" onclick="window.print()" class="ml-1 w-8 h-8 grid place-items-center rounded-full hover:bg-surface text-ink-2" aria-label="인쇄" title="인쇄"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button><button type="button" class="w-8 h-8 grid place-items-center rounded-full hover:bg-surface text-ink-2" aria-label="엑셀 내려받기" title="엑셀 내려받기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg></button></div><div class="flex items-center gap-4"><div class="flex flex-wrap gap-4 text-[13px] text-ink-2"><span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-up"></i>어닝서프라이즈</span><span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-down"></i>어닝쇼크</span><span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-ink-3"></i>컨센서스 없음</span></div><div class="seg" role="group" aria-label="보기"><button type="button" aria-pressed="true" data-pick>월간</button><button type="button" aria-pressed="false" data-pick>일간</button></div></div></div><div class="overflow-x-auto mt-5"><div class="min-w-[880px] grid grid-cols-7 border-r border-b border-surface-2"><div class="py-2 text-center text-[13px] text-up">일</div><div class="py-2 text-center text-[13px] text-ink-3">월</div><div class="py-2 text-center text-[13px] text-ink-3">화</div><div class="py-2 text-center text-[13px] text-ink-3">수</div><div class="py-2 text-center text-[13px] text-ink-3">목</div><div class="py-2 text-center text-[13px] text-ink-3">금</div><div class="py-2 text-center text-[13px] text-down">토</div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 bg-surface/50"><div class="flex justify-between items-center"><span class="num text-[13px] text-ink-3">27</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 bg-surface/50"><div class="flex justify-between items-center"><span class="num text-[13px] text-ink-3">28</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 bg-surface/50"><div class="flex justify-between items-center"><span class="num text-[13px] text-ink-3">29</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 bg-surface/50"><div class="flex justify-between items-center"><span class="num text-[13px] text-ink-3">30</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">1</span><span class="text-[12px] text-ink-3 num">1건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="샤페론 종목코드 : A378800[건강관리]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">샤페론 (연결)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">2</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">3</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">4</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">5</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">6</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">7</span><span class="text-[12px] text-ink-3 num">1건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="LG전자 종목코드 : A066570[IT]
+투자의견 : 4.00
+목표주가 : 243,235원
+[컨센서스]
+202609(분기) 영업이익(연결) : 10,301
+202609(분기) 순이익(연결) : 5,798
+YoY : 25.76 / QoQ : -25.79
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 7,818
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -24.1
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">LG전자 (연결)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">8</span><span class="text-[12px] text-ink-3 num">2건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="삼성전자 종목코드 : A005930[IT]
+투자의견 : 4.00
+목표주가 : 460,952원
+[컨센서스]
+202609(분기) 영업이익(연결) : 1,060,029
+202609(분기) 순이익(연결) : 864,960
+YoY : 607.49 / QoQ : 20.76
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 1,074,000
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 1.3
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">삼성전자 (연결)</a></li><li class="truncate text-ink-2" title="LG에너지솔루션 종목코드 : A373220[IT]
+투자의견 : 3.95
+목표주가 : 507,571원
+[컨센서스]
+202609(분기) 영업이익(연결) : 3,264
+202609(분기) 순이익(연결) : 2,674
+YoY : -50.12 / QoQ : 181.37
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 7,560
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 131.6
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">LG에너지솔루..(연결)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">9</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">10</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">11</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">12</span><span class="text-[12px] text-ink-3 num">2건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="셀트리온 종목코드 : A068270[건강관리]
+투자의견 : 4.00
+목표주가 : 297,500원
+[컨센서스]
+202609(분기) 영업이익(연결) : 5,096
+202609(분기) 순이익(연결) : 4,299
+YoY : 29.53 / QoQ : 15.79
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 5,100
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 0.1
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">셀트리온 (연결)</a></li><li class="truncate text-ink-2" title="한진 종목코드 : A002320[산업재]
+투자의견 : 3.00
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 300
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 326
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 8.7
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">한진 (연결)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">13</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">14</span><span class="text-[12px] text-ink-3 num">5건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="서울바이오시스 종목코드 : A092190[IT]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">서울바이오시스 (연결)</a></li><li class="truncate text-ink-2" title="서울반도체 종목코드 : A046890[IT]
+투자의견 : 3.00
+목표주가 : 9,500원
+[컨센서스]
+202609(분기) 영업이익(연결) : 50
+202609(분기) 순이익(연결) : 36
+YoY : 310.40 / QoQ : -41.88
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">서울반도체 (연결)</a></li><li class="truncate text-ink-2" title="세나테크놀로지 종목코드 : A061090[IT]
+투자의견 : 4.00
+목표주가 : 50,000원
+[컨센서스]
+202609(분기) 영업이익(연결) : 101
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 49
+202609(분기) 순이익(연결) : 12
+YoY : -76.69 / QoQ : -91.69
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -51.8
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">세나테크놀로지 (연결)</a></li><li class="truncate text-down" title="에스원 종목코드 : A012750[산업재]
+투자의견 : 4.00
+목표주가 : 118,333원
+[컨센서스]
+202609(분기) 영업이익(연결) : 627
+202609(분기) 순이익(연결) : 597
+YoY : 23.62 / QoQ : 27.70
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 654
+202609(분기) 순이익(연결) : 495
+YoY : 2.55 / QoQ : 5.94
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 4.3
+ 순이익괴리율(연결) : -17.0"><a href="#" class="hover:underline">에스원 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+1곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">15</span><span class="text-[12px] text-ink-3 num">1건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-up" title="대한항공 종목코드 : A003490[산업재]
+투자의견 : 4.00
+목표주가 : 40,417원
+[컨센서스]
+202609(분기) 영업이익(개별) : 4,865
+202609(분기) 순이익(개별) : 7,994
+YoY : 770.33 / QoQ : 921.62
+[기업발표잠정치]
+202609(분기) 영업이익(개별) : 4,212
+202609(분기) 순이익(개별) : 9,297
+YoY : 912.26 / QoQ : 1055.60
+[어닝서프라이즈]
+ 영업이익괴리율(개별) : -13.4
+ 순이익괴리율(개별) : 16.3"><a href="#" class="hover:underline">대한항공 (개별)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">16</span><span class="text-[12px] text-ink-3 num">1건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-down" title="국도화학 종목코드 : A007690[소재]
+투자의견 : 4.00
+목표주가 : 42,000원
+[컨센서스]
+202609(분기) 영업이익(연결) : 272
+202609(분기) 순이익(연결) : 153
+YoY : 157.20 / QoQ : -65.14
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 48
+202609(분기) 순이익(연결) : -71
+YoY : -219.22 / QoQ : -116.16
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -82.3
+ 순이익괴리율(연결) : -146.4"><a href="#" class="hover:underline">국도화학 (연결)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">17</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">18</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">19</span><span class="text-[12px] text-ink-3 num">5건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="가온전선 종목코드 : A000500[산업재]
+투자의견 : 4.00
+목표주가 : 300,000원
+[컨센서스]
+202609(분기) 영업이익(연결) : 434
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 520
+202609(분기) 순이익(연결) : 300
+YoY : 60.61 / QoQ : 31.18
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 19.8
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">가온전선 (연결)</a></li><li class="truncate text-ink-2" title="캠시스 종목코드 : A050110[IT]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 74
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">캠시스 (연결)</a></li><li class="truncate text-ink-2" title="티앤알바이오팹 종목코드 : A246710[건강관리]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">티앤알바이오팹 (연결)</a></li><li class="truncate text-ink-2" title="파두 종목코드 : A440110[IT]
+투자의견 : 4.00
+목표주가 : 80,000원
+[컨센서스]
+202609(분기) 영업이익(연결) : 336
+202609(분기) 순이익(연결) : 323
+YoY : 396.81 / QoQ : 153.72
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 363
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 7.9
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">파두 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+1곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">20</span><span class="text-[12px] text-ink-3 num">2건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="플리토 종목코드 : A300080[커뮤니케이션서비스]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 90
+202609(분기) 순이익(연결) : 83
+YoY : 177.11 / QoQ : 436.43
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">플리토 (연결)</a></li><li class="truncate text-down" title="LS에코에너지 종목코드 : A229640[산업재]
+투자의견 : 4.00
+목표주가 : 68,286원
+[컨센서스]
+202609(분기) 영업이익(연결) : 205
+202609(분기) 순이익(연결) : 146
+YoY : 29.99 / QoQ : -23.71
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 222
+202609(분기) 순이익(연결) : 140
+YoY : 24.85 / QoQ : -26.73
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 8.4
+ 순이익괴리율(연결) : -4.0"><a href="#" class="hover:underline">LS에코에너지 (연결)</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">21</span><span class="text-[12px] text-ink-3 num">6건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="라온피플 종목코드 : A300120[IT]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(개별) : 
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(개별) : 12
+202609(분기) 순이익(개별) : 0
+YoY : 100.74 / QoQ : -93.86
+[어닝서프라이즈]
+ 영업이익괴리율(개별) : 
+ 순이익괴리율(개별) : "><a href="#" class="hover:underline">라온피플 (개별)</a></li><li class="truncate text-down" title="삼성바이오로직스 종목코드 : A207940[건강관리]
+투자의견 : 4.00
+목표주가 : 1,944,444원
+[컨센서스]
+202609(분기) 영업이익(연결) : 6,114
+202609(분기) 순이익(연결) : 4,656
+YoY : -18.94 / QoQ : 8.12
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 6,401
+202609(분기) 순이익(연결) : 3,911
+YoY : -31.92 / QoQ : -9.18
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 4.7
+ 순이익괴리율(연결) : -16.0"><a href="#" class="hover:underline">삼성바이오로직..(연결)</a></li><li class="truncate text-down" title="에프앤가이드 종목코드 : A064850[IT]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 83
+202609(분기) 순이익(연결) : 68
+YoY : 163.54 / QoQ : 10.33
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 77
+202609(분기) 순이익(연결) : 63
+YoY : 142.73 / QoQ : 1.61
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -6.9
+ 순이익괴리율(연결) : -7.9"><a href="#" class="hover:underline">에프앤가이드 (연결)</a></li><li class="truncate text-down" title="유니드 종목코드 : A014830[소재]
+투자의견 : 4.00
+목표주가 : 78,250원
+[컨센서스]
+202609(분기) 영업이익(연결) : 208
+202609(분기) 순이익(연결) : 118
+YoY : -30.18 / QoQ : -72.71
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : -21
+202609(분기) 순이익(연결) : -44
+YoY : -126.35 / QoQ : -110.30
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -110.3
+ 순이익괴리율(연결) : -137.7"><a href="#" class="hover:underline">유니드 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+2곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">22</span><span class="text-[12px] text-ink-3 num">8건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="멀티캠퍼스 종목코드 : A067280[경기관련소비재]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 91
+202609(분기) 순이익(연결) : 82
+YoY : 20.52 / QoQ : 19.96
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">멀티캠퍼스 (연결)</a></li><li class="truncate text-ink-2" title="보령 종목코드 : A003850[건강관리]
+투자의견 : 4.00
+목표주가 : 14,000원
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 255
+202609(분기) 순이익(연결) : -132
+YoY : -138.77 / QoQ : -154.80
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">보령 (연결)</a></li><li class="truncate text-up" title="삼성E&amp;A 종목코드 : A028050[산업재]
+투자의견 : 4.00
+목표주가 : 82,818원
+[컨센서스]
+202609(분기) 영업이익(연결) : 2,520
+202609(분기) 순이익(연결) : 2,028
+YoY : 28.88 / QoQ : 11.13
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 5,006
+202609(분기) 순이익(연결) : 2,167
+YoY : 37.70 / QoQ : 18.73
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 98.6
+ 순이익괴리율(연결) : 6.8"><a href="#" class="hover:underline">삼성E&amp;A (연결)</a></li><li class="truncate text-ink-2" title="현대차증권 종목코드 : A001500[금융]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 영업이익(개별) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 127
+202609(분기) 영업이익(개별) : 126
+202609(분기) 순이익(연결) : 154
+YoY : 25.66 / QoQ : -53.08
+202609(분기) 순이익(개별) : 152
+YoY : 30.77 / QoQ : -54.04
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 영업이익괴리율(개별) : 
+ 순이익괴리율(연결) : 
+ 순이익괴리율(개별) : "><a href="#" class="hover:underline">현대차증권 (연결, 개별)</a></li><li><a href="#" class="text-ink-3 hover:underline">+4곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">23</span><span class="text-[12px] text-ink-3 num">6건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="메카로 종목코드 : A241770[IT]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">메카로 (연결)</a></li><li class="truncate text-ink-2" title="부광약품 종목코드 : A003000[건강관리]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 22
+202609(분기) 순이익(연결) : 8
+YoY : -43.37 / QoQ : -39.02
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">부광약품 (연결)</a></li><li class="truncate text-up" title="우리금융지주 종목코드 : A316140[금융]
+투자의견 : 4.00
+목표주가 : 43,524원
+[컨센서스]
+202609(분기) 영업이익(연결) : 13,223
+202609(분기) 순이익(연결) : 9,989
+YoY : -22.66 / QoQ : -2.69
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 14,190
+202609(분기) 순이익(연결) : 10,800
+YoY : -16.38 / QoQ : 5.22
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 7.3
+ 순이익괴리율(연결) : 8.1"><a href="#" class="hover:underline">우리금융지주 (연결)</a></li><li class="truncate text-up" title="하나금융지주 종목코드 : A086790[금융]
+투자의견 : 4.00
+목표주가 : 166,333원
+[컨센서스]
+202609(분기) 영업이익(연결) : 16,185
+202609(분기) 순이익(연결) : 12,251
+YoY : 7.86 / QoQ : 1.58
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 16,313
+202609(분기) 순이익(연결) : 12,609
+YoY : 11.02 / QoQ : 4.55
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 0.8
+ 순이익괴리율(연결) : 2.9"><a href="#" class="hover:underline">하나금융지주 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+2곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">24</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">25</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">26</span><span class="text-[12px] text-ink-3 num">10건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-up" title="기업은행 종목코드 : A024110[금융]
+투자의견 : 3.81
+목표주가 : 26,667원
+[컨센서스]
+202609(분기) 영업이익(연결) : 10,498
+202609(분기) 순이익(연결) : 7,708
+YoY : 2.61 / QoQ : 11.79
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 10,313
+202609(분기) 순이익(연결) : 7,712
+YoY : 2.67 / QoQ : 11.85
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -1.8
+ 순이익괴리율(연결) : 0.1"><a href="#" class="hover:underline">기업은행 (연결)</a></li><li class="truncate text-ink-2" title="도이치모터스 종목코드 : A067990[경기관련소비재]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 118
+202609(분기) 순이익(연결) : 4
+YoY : 1806.36 / QoQ : -87.78
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">도이치모터스 (연결)</a></li><li class="truncate text-ink-2" title="메타케어 종목코드 : A118000[건강관리]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 영업이익(개별) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 11
+202609(분기) 영업이익(개별) : 3
+202609(분기) 순이익(연결) : 13
+YoY : 28.01 / QoQ : 110.93
+202609(분기) 순이익(개별) : -1
+YoY : -104.85 / QoQ : -107.15
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 영업이익괴리율(개별) : 
+ 순이익괴리율(연결) : 
+ 순이익괴리율(개별) : "><a href="#" class="hover:underline">메타케어 (연결, 개별)</a></li><li class="truncate text-ink-2" title="워트 종목코드 : A396470[IT]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 영업이익(개별) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 
+202609(분기) 영업이익(개별) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 영업이익괴리율(개별) : 
+ 순이익괴리율(연결) : 
+ 순이익괴리율(개별) : "><a href="#" class="hover:underline">워트 (연결, 개별)</a></li><li><a href="#" class="text-ink-3 hover:underline">+6곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">27</span><span class="text-[12px] text-ink-3 num">23건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-down" title="[정정]셀트리온 종목코드 : A068270[건강관리]
+투자의견 : 4.00
+목표주가 : 297,500원
+[컨센서스]
+202609(분기) 영업이익(연결) : 5,096
+202609(분기) 순이익(연결) : 4,299
+YoY : 29.53 / QoQ : 15.79
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 5,253
+202609(분기) 순이익(연결) : 784
+YoY : -76.38 / QoQ : -78.89
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 3.1
+ 순이익괴리율(연결) : -81.8"><a href="#" class="hover:underline">[정정]셀트리온 (연결)</a></li><li class="truncate text-down" title="대우건설 종목코드 : A047040[산업재]
+투자의견 : 3.76
+목표주가 : 17,695원
+[컨센서스]
+202609(분기) 영업이익(연결) : 1,624
+202609(분기) 순이익(연결) : 989
+YoY : 286.74 / QoQ : -40.82
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 1,832
+202609(분기) 순이익(연결) : 831
+YoY : 256.87 / QoQ : -50.28
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 12.8
+ 순이익괴리율(연결) : -16.0"><a href="#" class="hover:underline">대우건설 (연결)</a></li><li class="truncate text-ink-2" title="동아에스티 종목코드 : A170900[건강관리]
+투자의견 : 4.00
+목표주가 : 51,000원
+[컨센서스]
+202609(분기) 영업이익(개별) : 128
+202609(분기) 순이익(개별) : 56
+YoY : -60.57 / QoQ : -30.12
+[기업발표잠정치]
+202609(분기) 영업이익(개별) : 214
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(개별) : 67.6
+ 순이익괴리율(개별) : "><a href="#" class="hover:underline">동아에스티 (개별)</a></li><li class="truncate text-ink-2" title="동아제약 종목코드 : A000640[건강관리]
+투자의견 : 4.00
+목표주가 : 148,333원
+[컨센서스]
+202609(분기) 영업이익(연결) : 332
+202609(분기) 순이익(연결) : 339
+YoY : -28.08 / QoQ : 17.32
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 351
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 5.8
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">동아제약 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+19곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">28</span><span class="text-[12px] text-ink-3 num">23건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-up" title="[정정]LG전자 종목코드 : A066570[IT]
+투자의견 : 4.00
+목표주가 : 243,235원
+[컨센서스]
+202609(분기) 영업이익(연결) : 10,301
+202609(분기) 순이익(연결) : 5,798
+YoY : 25.76 / QoQ : -25.79
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 7,819
+202609(분기) 순이익(연결) : 7,084
+YoY : 53.64 / QoQ : -9.33
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -24.1
+ 순이익괴리율(연결) : 22.2"><a href="#" class="hover:underline">[정정]LG전자 (연결)</a></li><li class="truncate text-down" title="두산퓨얼셀 종목코드 : A336260[에너지]
+투자의견 : 4.00
+목표주가 : 52,714원
+[컨센서스]
+202609(분기) 영업이익(연결) : -231
+202609(분기) 영업이익(개별) : -165
+202609(분기) 순이익(연결) : -212
+YoY : -21.22 / QoQ : 61.87
+202609(분기) 순이익(개별) : -160
+YoY : 5.04 / QoQ : 70.87
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : -170
+202609(분기) 영업이익(개별) : -167
+202609(분기) 순이익(연결) : -280
+YoY : -60.16 / QoQ : 49.62
+202609(분기) 순이익(개별) : -381
+YoY : -126.09 / QoQ : 30.64
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 26.0
+ 영업이익괴리율(개별) : -1.1
+ 순이익괴리율(연결) : -32.1
+ 순이익괴리율(개별) : -138.1"><a href="#" class="hover:underline">두산퓨얼셀 (연결, 개별)</a></li><li class="truncate text-ink-2" title="디앤디플랫폼리츠 종목코드 : A377190[금융]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(연간) 영업이익(연결) : 
+202609(연간) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(연간) 영업이익(연결) : 823
+202609(연간) 순이익(연결) : 723
+YoY : 2319.10 / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">디앤디플랫폼리..(연결)</a></li><li class="truncate text-down" title="삼성물산 종목코드 : A028260[산업재]
+투자의견 : 4.00
+목표주가 : 484,286원
+[컨센서스]
+202609(분기) 영업이익(연결) : 10,033
+202609(분기) 순이익(연결) : 8,546
+YoY : -3.40 / QoQ : -6.66
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 11,428
+202609(분기) 순이익(연결) : 8,009
+YoY : -9.47 / QoQ : -12.53
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 13.9
+ 순이익괴리율(연결) : -6.3"><a href="#" class="hover:underline">삼성물산 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+19곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">29</span><span class="text-[12px] text-ink-3 num">41건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-down" title="[정정]삼성전자 종목코드 : A005930[IT]
+투자의견 : 4.00
+목표주가 : 460,952원
+[컨센서스]
+202609(분기) 영업이익(연결) : 1,060,029
+202609(분기) 순이익(연결) : 864,960
+YoY : 607.49 / QoQ : 20.76
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 1,074,405
+202609(분기) 순이익(연결) : 751,361
+YoY : 514.57 / QoQ : 4.90
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 1.4
+ 순이익괴리율(연결) : -13.1"><a href="#" class="hover:underline">[정정]삼성전자 (연결)</a></li><li class="truncate text-down" title="금호타이어 종목코드 : A073240[경기관련소비재]
+투자의견 : 4.00
+목표주가 : 7,611원
+[컨센서스]
+202609(분기) 영업이익(연결) : 1,308
+202609(분기) 순이익(연결) : 644
+YoY : -29.65 / QoQ : -53.26
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 1,305
+202609(분기) 순이익(연결) : 131
+YoY : -85.73 / QoQ : -90.52
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -0.2
+ 순이익괴리율(연결) : -79.7"><a href="#" class="hover:underline">금호타이어 (연결)</a></li><li class="truncate text-up" title="대한유화 종목코드 : A006650[소재]
+투자의견 : 4.00
+목표주가 : 156,000원
+[컨센서스]
+202609(분기) 영업이익(연결) : 326
+202609(분기) 순이익(연결) : 275
+YoY : -35.07 / QoQ : 1975.66
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 448
+202609(분기) 순이익(연결) : 281
+YoY : -33.55 / QoQ : 2019.66
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 37.4
+ 순이익괴리율(연결) : 2.3"><a href="#" class="hover:underline">대한유화 (연결)</a></li><li class="truncate text-ink-2" title="대한전선 종목코드 : A001440[산업재]
+투자의견 : 4.00
+목표주가 : 36,429원
+[컨센서스]
+202609(분기) 영업이익(연결) : 483
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 309
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -36.1
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">대한전선 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+37곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">30</span><span class="text-[12px] text-ink-3 num">45건</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"><li class="truncate text-ink-2" title="경보제약 종목코드 : A214390[건강관리]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(개별) : 
+202609(분기) 순이익(개별) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(개별) : 1
+202609(분기) 순이익(개별) : -9
+YoY : -128.58 / QoQ : -129.16
+[어닝서프라이즈]
+ 영업이익괴리율(개별) : 
+ 순이익괴리율(개별) : "><a href="#" class="hover:underline">경보제약 (개별)</a></li><li class="truncate text-ink-2" title="골프존 종목코드 : A215000[경기관련소비재]
+투자의견 : 4.00
+목표주가 : 52,750원
+[컨센서스]
+202609(분기) 영업이익(연결) : 94
+202609(분기) 순이익(연결) : 69
+YoY : -51.83 / QoQ : -16.29
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 100
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 7.3
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">골프존 (연결)</a></li><li class="truncate text-down" title="기아 종목코드 : A000270[경기관련소비재]
+투자의견 : 4.00
+목표주가 : 154,750원
+[컨센서스]
+202609(분기) 영업이익(연결) : 23,574
+202609(분기) 순이익(연결) : 20,651
+YoY : 45.17 / QoQ : -11.29
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 18,183
+202609(분기) 순이익(연결) : 12,855
+YoY : -9.63 / QoQ : -44.77
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : -22.9
+ 순이익괴리율(연결) : -37.7"><a href="#" class="hover:underline">기아 (연결)</a></li><li class="truncate text-ink-2" title="녹십자엠에스 종목코드 : A142280[건강관리]
+투자의견 : 
+목표주가 : 
+[컨센서스]
+202609(분기) 영업이익(연결) : 
+202609(분기) 순이익(연결) : 
+YoY :  / QoQ : 
+[기업발표잠정치]
+202609(분기) 영업이익(연결) : 11
+202609(분기) 순이익(연결) : -15
+YoY : -204.45 / QoQ : 62.58
+[어닝서프라이즈]
+ 영업이익괴리율(연결) : 
+ 순이익괴리율(연결) : "><a href="#" class="hover:underline">녹십자엠에스 (연결)</a></li><li><a href="#" class="text-ink-3 hover:underline">+41곳 더</a></li></ul></div><div class="min-h-[132px] border-t border-l border-surface-2 p-2 "><div class="flex justify-between items-center"><span class="num text-[13px] font-semibold">31</span></div><ul class="grid gap-0.5 mt-1.5 text-[12px] leading-[1.45]"></ul></div></div></div><p class="note mt-3">기업명 색 = 당기순이익 잠정치가 컨센서스보다 높음(빨강)·낮음(파랑) · 기업명에 마우스를 올리면 투자의견·목표주가·컨센서스·잠정치·괴리율 · 날짜를 누르면 일간 보기 · 시안은 일정이 있는 2026년 10월로 보임(12월은 아직 0건) · 갱신 2026-12-13 15:00</p></section></div></div>
+</main>
+<footer class="bg-ink text-white mt-4"><!-- 푸터: 위 머리(남색)와 짝을 이루는 어두운 바닥 + 저작권 줄 (사용자 12-13: 밋밋함) -->
+  <div class="max-w-[1360px] mx-auto px-5 lg:px-8 py-12">
+    <div class="grid lg:grid-cols-[240px_1fr] gap-6 lg:gap-12 items-start"><!-- 구분선·장식 글 빼고 저작권은 안내 문구 아래 (사용자 12-13) -->
+      <span class="opacity-90"><img src="assets/logo/companywise-white.svg" alt="CompanyWise" height="24" style="height:24px;width:auto"></span>
+      <div><div class="grid gap-1 text-[13px] leading-[1.7] text-white/60"><p>FnGuide에서 제공하는 정보는 신뢰할 만한 자료 및 정보로부터 얻어진 것이나 그 정확성이나 완전성을 보장 할 수 없으며, 시간이 경과함에 따라 변경될 수 있습니다.</p><p>따라서 정보의 오류, 누락에 대하여 FnGuide 또는 FnGuide에 자료를 제공하는 회사에서는 그 결과에 대해 법적인 책임을 지지 않습니다.</p><p>모든 콘텐츠에 대한 저작권은 FnGuide에 있으며 사전 허가없이 이를 무단으로 사용하거나, 데이터 베이스화 할 경우 민형사상 책임을 물을 수 있습니다.</p></div><p class="mt-5 text-[13px] text-white/50">© Copyright FnGuide Inc. All Rights Reserved.</p></div>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body></html>
