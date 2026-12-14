@@ -94,3 +94,41 @@ document.querySelectorAll('[data-ftype]').forEach(function (root) {
   // 주소 끝이 #download 면 열린 채로 (안내 메일 · 공유 링크용)
   if (location.hash === '#download') { step('form'); dlg.showModal(); }
 })();
+
+// 사용자 인증 로그인 창 (DS 딤드 모달, 사용자 12-14): 열기 · 닫기(X·취소·바탕·Esc) · 빈 칸 알림 · 비밀번호 보기
+(function () {
+  var dlg = document.getElementById('login-modal'); if (!dlg) return;
+  var form = dlg.querySelector('form'), err = dlg.querySelector('#lg-err'), opener = null;
+  var done = dlg.querySelector('#lg-done');
+  function reset() { form.hidden = false; done.hidden = true; dlg.setAttribute('aria-labelledby', 'lg-title'); var c = done.querySelector('[data-copy]'); c.classList.remove('done'); c.querySelector('[data-copy-t]').textContent = '복사'; }
+  done.querySelector('[data-copy]').addEventListener('click', function () {  // 인증키 복사
+    var b = this, key = done.querySelector('[data-key]').textContent;
+    function ok() { b.classList.add('done'); b.querySelector('[data-copy-t]').textContent = '복사됨'; done.querySelector('[data-copy-live]').textContent = '인증키를 복사했습니다.'; }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(key).then(ok, fallback); else fallback();
+    function fallback() { var r = document.createRange(); r.selectNodeContents(done.querySelector('[data-key]')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); ok(); } catch (e) {} }
+  });
+  done.querySelector('[data-dl]').addEventListener('click', function (e) { e.preventDefault(); });  // [개발] 설치파일 주소 연결
+  function clearErr() { err.hidden = true; dlg.querySelectorAll('.lg-in').forEach(function (b) { b.classList.remove('is-error'); b.querySelector('input').removeAttribute('aria-invalid'); }); }
+  document.querySelectorAll('[data-open-login]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); opener = b; reset(); clearErr(); form.reset(); dlg.showModal(); dlg.querySelector('#lg-id').focus(); });
+  });
+  dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });  // 바탕(가림 막) 누르면 닫힘
+  dlg.addEventListener('close', function () { if (opener) opener.focus(); });
+  dlg.querySelectorAll('.lg-in input').forEach(function (i) { i.addEventListener('input', clearErr); });
+  var eye = dlg.querySelector('[data-eye]'), pw = dlg.querySelector('#lg-pw');
+  eye.addEventListener('click', function () { var show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
+    eye.setAttribute('aria-pressed', show); eye.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    eye.querySelector('[data-eye-off]').hidden = show; eye.querySelector('[data-eye-on]').hidden = !show; pw.focus(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); clearErr();
+    var empty = [].filter.call(form.querySelectorAll('input[required]'), function (i) { return !i.value.trim(); });
+    if (empty.length) {
+      empty.forEach(function (i) { i.closest('.lg-in').classList.add('is-error'); i.setAttribute('aria-invalid', 'true'); });
+      err.textContent = empty.length === 2 ? 'ID와 비밀번호를 입력해 주세요.' : (empty[0].id === 'lg-id' ? 'ID를 입력해 주세요.' : '비밀번호를 입력해 주세요.');
+      err.hidden = false; empty[0].focus(); return;
+    }
+    // [개발] 여기서 계정 확인 → 틀리면 err 에 「ID 또는 비밀번호가 맞지 않습니다. 다시 확인해 주세요.」. 시안은 무엇을 넣든 성공으로 이어 감 (사용자 12-14)
+    form.hidden = true; done.hidden = false; dlg.setAttribute('aria-labelledby', 'lg-done-title'); done.querySelector('#lg-done-title').focus();
+  });
+})();

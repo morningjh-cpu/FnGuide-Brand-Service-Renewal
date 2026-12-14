@@ -86,6 +86,12 @@ document.querySelectorAll('[data-opt]').forEach(function (li) {  // 고르기 �
 document.addEventListener('click', function (e) {  // 바깥 누르면 목록 닫힘
   document.querySelectorAll('[data-group="dd"][aria-expanded="true"]').forEach(function (b) { var box = document.getElementById(b.dataset.toggle); if (!b.contains(e.target) && !box.contains(e.target)) b._set(false); });
 });
+document.addEventListener('click', function (e) {  // 떠 있는 판(지표 도움말): 바깥 누르면 닫힘 (사용자 12-14)
+  document.querySelectorAll('details[data-pop][open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+});
+document.addEventListener('keydown', function (e) {  // Esc 로도 닫힘
+  if (e.key === 'Escape') document.querySelectorAll('details[data-pop][open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+});
 document.querySelectorAll('[data-pick]').forEach(function (b) {  // 자료 없이 선택 모양만 바뀜 (기준분기)
   b.addEventListener('click', function () { b.parentNode.querySelectorAll('[data-pick]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
     if (b.dataset.view) { var t = b.parentNode.parentNode.querySelector('[data-view-title]'); if (t) t.textContent = b.dataset.view; } });
