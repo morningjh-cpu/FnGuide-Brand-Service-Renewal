@@ -29,6 +29,100 @@ document.querySelectorAll('[data-ac]').forEach(function (inp) {
     else if (e.key === 'Escape') close();
   });
 });
+/* 기업 요약 접기·펴기 (사용자 12-15): 상태는 브라우저에 기억해 탭을 옮겨도 그대로.
+   모션: 3가지(A 차례로 · B 동시에 · C 단계별) 중 A+C 를 섞어 하나로 (사용자 12-15), 기록 plan/phase-3/05
+   서브메뉴는 가운데로 옮겨 갈 때 미끄러지듯 이동. 움직임 줄이기 설정이면 바로 바뀜. 끝난 움직임은 모두 지움(높이를 px 로 붙잡아 두지 않게) */
+(function () {
+  var bs = [].slice.call(document.querySelectorAll('[data-co-toggle]')); if (!bs.length) return;
+  var hb = document.querySelector('.co-btn-hero'), bb = document.querySelector('.co-btn-bar');  /* 판 안 단추(펼침) · 줄 단추(접힘) */
+  var root = document.documentElement, hero = document.querySelector('[data-co-full]'), mini = document.querySelector('[data-co-mini]');  /* mini 없음 = 위 메뉴 쪽(남색 띠만 접힘) */
+  var nav = document.querySelector('.co-bar > nav'), busy = false, eb = document.querySelector('.co-bar-empty');
+  /* 서브메뉴 없는 빈 줄: 펼침 땐 8px, 접힘·움직이는 동안엔 단추 높이(co-bar-open). 높이 바뀜을 부드럽게 (사용자 12-15) */
+  async function barOpen(on) { var h0 = eb ? eb.offsetHeight : 0; root.classList.toggle('co-bar-open', on); if (!eb) return; var h1 = eb.offsetHeight; if (h0 === h1) return; var g = an(eb, [{ height: h0 + 'px' }, { height: h1 + 'px' }], 220); await done([g]); g.cancel(); }
+  var EASE = 'cubic-bezier(.2,0,0,1)', EASE_IN = 'cubic-bezier(.4,0,1,1)';
+  function sync() { bs.forEach(function (x) { x.setAttribute('aria-expanded', !root.classList.contains('co-min')); }); }
+  /* 단추 옮겨 가기: from 자리에서 to 자리로 날아감. 도착한 단추만 보이게(co-fly-*) */
+  async function fly(from, to, cls) {
+    if (!from || !to) return;
+    var r1 = from.getBoundingClientRect(); root.classList.add(cls);
+    var r2 = to.getBoundingClientRect();
+    var a = an(to, [{ transform: 'translate(' + (r1.right - r2.right) + 'px,' + (r1.top - r2.top) + 'px)' }, { transform: 'none' }], 420, { easing: 'cubic-bezier(.3,0,.2,1)' });
+    await done([a]); return a;
+  }
+  function setMin(min) {
+    var x0 = nav.getBoundingClientRect().left;
+    root.classList.toggle('co-min', min); sync();
+    try { localStorage.setItem('cw-co-min', min ? '1' : '0'); } catch (e) {}
+    var dx = x0 - nav.getBoundingClientRect().left;  /* 서브메뉴 자리 옮김: 옛 자리에서 미끄러져 옴 */
+    if (dx) nav.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 420, easing: EASE });
+  }
+  function an(el, kf, ms, o) { var a = el.animate(kf, Object.assign({ duration: ms, easing: EASE, fill: 'both' }, o || {})); return a; }
+  function done(list) { return Promise.all(list.map(function (a) { return a.finished; })); }
+  function clear(list) { list.forEach(function (a) { a.cancel(); }); }
+  function box(el) { return { h: el.offsetHeight, pt: getComputedStyle(el).paddingTop }; }
+  var shut = function (k) { return { height: '0px', paddingTop: '0px', opacity: 0 }; };
+  var open = function (k) { return { height: k.h + 'px', paddingTop: k.pt, opacity: 1 }; };
+  function clip(on) { [hero, mini].forEach(function (el) { if (el) el.style.overflow = on ? 'hidden' : ''; }); }
+  function heroCols() { return [].slice.call(hero.firstElementChild.children); }
+
+  /* A+C 섞음 (사용자 12-15): 남색 판은 C(안의 세 칸이 차례로 위로 사라짐 → 판 접힘), 새 요약 카드는 A(통째로 살짝 내려오며 나타남). 펼 땐 거꾸로 */
+  async function run(toMin) {
+    if (toMin) {
+      await barOpen(true);  /* ⓪ 빈 줄이 먼저 늘어남 */
+      var f1 = await fly(hb, bb, 'co-fly-dn');  /* ① 판 안 단추가 서브메뉴 줄로 내려옴 */
+      var cols = heroCols().map(function (el, i) { return an(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-12px)' }], 200, { delay: i * 60, easing: 'cubic-bezier(.4,0,.2,1)' }); });
+      await done(cols);
+      var k = box(hero), a1 = an(hero, [open(k), shut(k)], 280, { easing: 'cubic-bezier(.4,0,.2,1)' });
+      await done([a1]); setMin(true); clear(cols.concat([a1])); if (f1) f1.cancel(); root.classList.remove('co-fly-dn', 'co-bar-open');
+      if (!mini) return;
+      var m = box(mini), a2 = an(mini, [Object.assign(shut(m), { transform: 'translateY(-10px)' }), Object.assign(open(m), { transform: 'none' })], 340); await done([a2]); clear([a2]);
+    } else {
+      root.classList.add('co-fly-up', 'co-bar-open');  /* 펼칠 땐 줄 단추가 판이 다 펼쳐질 때까지 있다가 ⑤ 판 안 자리로 올라감 */
+      if (mini) { var m2 = box(mini), a3 = an(mini, [Object.assign(open(m2), { transform: 'none' }), Object.assign(shut(m2), { transform: 'translateY(-10px)' })], 260, { easing: 'cubic-bezier(.4,0,.2,1)' });
+      await done([a3]); setMin(false); clear([a3]); } else setMin(false);
+      var hc = heroCols(), hidden = hc.map(function (el) { return an(el, [{ opacity: 0 }, { opacity: 0 }], 1); });
+      var k2 = box(hero), a4 = an(hero, [shut(k2), open(k2)], 320); await done([a4]);
+      clear(hidden.concat([a4]));
+      var c2 = hc.map(function (el, i) { return an(el, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 300, { delay: i * 70 }); });
+      await done(c2); clear(c2);
+      root.classList.remove('co-fly-up');
+      var f2 = await fly(bb, hb, 'co-fly-none'); if (f2) f2.cancel(); root.classList.remove('co-fly-none');
+      await barOpen(false);  /* ⑥ 빈 줄이 8px로 줄어듦 */
+    }
+  }
+  sync();
+  function focusNow() { var t = root.classList.contains('co-min') ? bb : hb; if (t) t.focus({ preventScroll: true }); }  /* 누른 단추가 숨으니 보이는 단추로 */
+  bs.forEach(function (b) { b.addEventListener('click', async function () {
+    if (busy) return;
+    var toMin = !root.classList.contains('co-min');
+    if (!hero || !nav || !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { setMin(toMin); focusNow(); return; }
+    busy = true; clip(true);
+    try { await run(toMin); } catch (e) { root.classList.remove('co-fly-dn', 'co-fly-up', 'co-fly-none', 'co-bar-open'); setMin(toMin); }
+    clip(false); busy = false; focusNow();
+  }); });
+})();
+/* 서브메뉴 현재 위치 밑줄이 미끄러져 옮겨 감 (사용자 12-15 「누를 때마다 흔들려 불편」): 누르면 밑줄이 그 메뉴로 0.22초 옮겨 간 뒤 페이지 이동.
+   새 페이지는 밑줄이 이미 제자리. 밑줄 하나(.tab-ink)를 서브메뉴 안에 두고, 준비되면 탭마다 있던 밑줄(::after)을 숨김(ink-on) */
+(function () {
+  var nav = document.querySelector('.co-bar > nav'); if (!nav) return;
+  var cur = nav.querySelector('.tab[aria-current="page"]'); if (!cur) return;
+  var ink = document.createElement('span'); ink.className = 'tab-ink'; ink.setAttribute('aria-hidden', 'true'); nav.appendChild(ink);
+  function place(t) { ink.style.transform = 'translateX(' + (t.offsetLeft + 12) + 'px)'; ink.style.width = (t.offsetWidth - 24) + 'px'; }
+  place(cur); nav.classList.add('ink-on');
+  addEventListener('resize', function () { place(cur); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(cur); });
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a.tab'); if (!a || a === cur) return;
+    var href = a.getAttribute('href');
+    if (!href || href === '#' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;  /* 새 창 열기 등은 그대로 */
+    e.preventDefault();
+    cur.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); cur = a;
+    if (calm) { location.href = href; return; }
+    ink.classList.add('moving'); place(a);
+    setTimeout(function () { location.href = href; }, 230);
+  });
+})();
 /* 표 정렬 · 더 보기 (시안 공용) */
 document.querySelectorAll('table[data-sortable]').forEach(function (t) {
   var ths = t.querySelectorAll('th[data-sort]');
