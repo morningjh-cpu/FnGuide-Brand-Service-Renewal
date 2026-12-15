@@ -43,6 +43,13 @@ document.querySelectorAll('[data-reveal]').forEach(function (s) { io.observe(s);
 // 굴리면 머리 그림자
 var hdr = document.querySelector('.hdr');
 addEventListener('scroll', function () { hdr.classList.toggle('scrolled', scrollY > 4); }, { passive: true });
+// 투명 머리: 히어로를 지나면 단색으로
+(function () {
+  var hero = document.querySelector('[data-hero-under]');
+  if (!hero || !hdr.classList.contains('hdr-over')) return;
+  function f() { hdr.classList.toggle('solid', scrollY > hero.offsetHeight - hdr.offsetHeight - 8); }
+  addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); f();
+})();
 
 // 사용자 인증 및 다운로드 모달 (스크립트가 없으면 버튼이 지금 신청 쪽으로 감)
 (function () {
