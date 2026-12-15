@@ -106,16 +106,16 @@ body{background:#fff;color:var(--navy);min-height:100vh;display:flex;flex-direct
 .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:clamp(36px,calc(9vw - 20px),92px) 40px clamp(10px,calc(6vw - 30px),42px);max-width:1280px;width:100%;margin:0 auto}
 .word{color:var(--fn-gray);font-family:"FnGuide Logotype",sans-serif;font-weight:400;font-size:120px;line-height:1;letter-spacing:-.02em}
 h1{font-size:20px;font-weight:600;padding-bottom:14px;flex-shrink:0}
-.grid{max-width:1280px;width:100%;margin:0 auto;padding:0 40px 96px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.tile{background:var(--g1);padding:40px 32px 32px;display:flex;flex-direction:column;min-height:340px;transition:background .2s}
-.tile:hover{background:var(--g2)}
-.tile:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.grid{max-width:1280px;width:100%;margin:0 auto;padding:0 40px 96px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.tile{background:var(--c);color:#fff;padding:40px 32px 32px;display:flex;flex-direction:column;min-height:340px;transition:background .2s}
+.tile:hover{box-shadow:inset 0 0 0 999px rgba(0,0,0,.12)}
+.tile:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .logo{height:28px;width:auto;align-self:flex-start}
 .txt{margin-top:auto;padding-top:48px}
-.tag{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}.tag::before{content:"";width:8px;height:8px;background:var(--c)}
-.desc{margin-top:8px;font-size:15px;line-height:1.65;color:var(--sub)}
+.tag{font-size:18px;font-weight:600}
+.desc{margin-top:8px;font-size:15px;line-height:1.65;color:#fff}
 .go{margin-top:28px;align-self:flex-start;font-size:15px;font-weight:600;padding-bottom:4px;border-bottom:2px solid transparent;transition:border-color .2s}
-.tile:hover .go,.tile:focus-visible .go{border-color:var(--red)}
+.tile:hover .go,.tile:focus-visible .go{border-color:#fff}
 @media (max-width:860px){.hero{flex-direction:column;align-items:flex-start;gap:24px}h1{padding-bottom:0}.word{font-size:clamp(52px,13vw,120px)}.hero,.grid{padding-left:20px;padding-right:20px}.grid{grid-template-columns:1fr}.tile{min-height:0}}
 
 </style></head>
@@ -125,19 +125,19 @@ h1{font-size:20px;font-weight:600;padding-bottom:14px;flex-shrink:0}
     <h1>브랜드 서비스 리뉴얼 디자인</h1>
   </section>
   <main class="grid">
+      <a class="tile" href="companywise/c-a.html" style="--c:#1c1c3a">
+        <img class="logo" src="companywise/assets/logo/companywise-white.svg" alt="CompanyWise">
+        <div class="txt"><p class="tag">상장기업분석</p><p class="desc">상장기업의 핵심 숫자를 먼저 보여주어 기업현황을 빠르게 파악할 수 있습니다.</p></div>
+        <span class="go">디자인 보기</span>
+      </a>
       <a class="tile" href="fnspectrum/index.html" style="--c:#0c3178">
-        <img class="logo" src="fnspectrum/assets/logo/fnspectrum.svg" alt="FnSpectrum">
+        <img class="logo" src="fnspectrum/assets/logo/fnspectrum-white.svg" alt="FnSpectrum">
         <div class="txt"><p class="tag">펀드분석 시스템</p><p class="desc">새로운 개념의 유형분류와 평가방법을 적용해 펀드를 깊이 있게 분석합니다.</p></div>
         <span class="go">디자인 보기</span>
       </a>
       <a class="tile" href="quantiwise/index.html" style="--c:#007acc">
-        <img class="logo" src="quantiwise/assets/logo/quantiwise.svg" alt="QuantiWise">
+        <img class="logo" src="quantiwise/assets/logo/quantiwise-white.svg" alt="QuantiWise">
         <div class="txt"><p class="tag">기업/주식투자 분석 시스템</p><p class="desc">투자 전문가를 위한 엑셀 애드인으로, 재무데이터와 시장정보를 엑셀에서 바로 다룹니다.</p></div>
-        <span class="go">디자인 보기</span>
-      </a>
-      <a class="tile" href="companywise/c-a.html" style="--c:#4771D5">
-        <img class="logo" src="companywise/assets/logo/companywise.svg" alt="CompanyWise">
-        <div class="txt"><p class="tag">상장기업분석</p><p class="desc">상장기업의 핵심 숫자를 먼저 보여주어 기업현황을 빠르게 파악할 수 있습니다.</p></div>
         <span class="go">디자인 보기</span>
       </a>
   </main>
