@@ -2,13 +2,18 @@ window.CW_STOCKS=[["삼성전자", "005930", "코스피"], ["대한항공", "003
 window.CW_ETFS=[["KODEX 삼성그룹밸류", "213610", "국내주식형, 그룹"]];
 /* 종목 자동완성 — 와이즈리포트 DS searchbar-keyword-new(compact-stock) 모양 (사용자 12-13) */
 document.querySelectorAll('[data-ac]').forEach(function (inp) {
-  var box = document.getElementById(inp.getAttribute('aria-controls')), cur = -1;
+  var box = document.getElementById(inp.getAttribute('aria-controls')), cur = -1, head = !!inp.closest('form[role=search]');  /* head = 맨 위 종목 검색 */
   function esc(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function hi(name, q) { var i = name.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(name) : esc(name.slice(0, i)) + '<b>' + esc(name.slice(i, i + q.length)) + '</b>' + esc(name.slice(i + q.length)); }
-  function close() { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); cur = -1; }
+  function close() { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); cur = -1; }
   function mark(k) { var rs = box.querySelectorAll('.rw'); rs.forEach(function (r, i) { r.classList.toggle('is-hover', i === k); r.setAttribute('aria-selected', i === k); }); cur = k; }
-  var src = inp.dataset.ac === 'etf' ? window.CW_ETFS : inp.dataset.ac === 'agm' ? [].map.call(document.querySelectorAll('tr[data-q]'), function (r) { var k = r.dataset.q.indexOf(' '); return [r.dataset.q.slice(k + 1), r.dataset.q.slice(0, k)]; }) : window.CW_STOCKS;  /* 주주총회: 표에 있는 기업만 추천 */
-  function pick(v) { inp.value = v; close(); inp.dispatchEvent(new CustomEvent('ac-pick')); }
+  var src = inp.dataset.ac === 'etf' ? window.CW_ETFS : inp.dataset.ac === 'agm' ? [].map.call(document.querySelectorAll('tr[data-q]'), function (r) { var k = r.dataset.q.indexOf(' '); return [r.dataset.q.slice(k + 1), r.dataset.q.slice(0, k)]; }) : head ? window.CW_STOCKS.concat(window.CW_ETFS.map(function (e) { return [e[0], e[1], 'ETF']; })) : window.CW_STOCKS;  /* 주주총회: 표에 있는 기업만 추천 */
+  function pick(v) {
+    inp.value = v; close(); inp.dispatchEvent(new CustomEvent('ac-pick')); if (!head) return;
+    var to = v === '삼성전자' ? 'c-a.html' : v === window.CW_ETFS[0][0] ? 'c-a-etf.html' : '';  /* 화면이 있는 두 종목은 이동, 나머지는 안내 (12-22) */
+    if (to) { location.href = to; return; }
+    box.innerHTML = '<div class="no" role="status"><b>' + esc(v) + ' 화면은 시안에 없어요.</b><span>삼성전자와 ' + esc(window.CW_ETFS[0][0]) + '만 볼 수 있어요.</span></div>'; box.hidden = false;
+  }
   function draw() {
     var q = inp.value.trim();
     if (!q) { close(); return; }
@@ -25,11 +30,12 @@ document.querySelectorAll('[data-ac]').forEach(function (inp) {
   inp.addEventListener('focus', draw);
   inp.addEventListener('blur', function () { setTimeout(close, 100); });
   inp.addEventListener('keydown', function (e) {
-    var rs = box.querySelectorAll('.rw'); if (box.hidden || !rs.length) { if (e.key === 'Escape') close(); return; }
+    var rs = box.querySelectorAll('.rw'); if (e.key === 'Escape') { if (!box.hidden) { e.preventDefault(); e.stopPropagation(); close(); } return; }  /* 첫 Esc 는 추천만 닫음 (12-22) */
+    if (box.hidden || !rs.length) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); mark((cur + 1) % rs.length); inp.setAttribute('aria-activedescendant', rs[cur].id); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); mark((cur - 1 + rs.length) % rs.length); inp.setAttribute('aria-activedescendant', rs[cur].id); }
-    else if (e.key === 'Enter' && cur > -1) { e.preventDefault(); pick(rs[cur].dataset.name); }
-    else if (e.key === 'Escape') close();
+    else if (e.key === 'Enter' && (cur > -1 || head && rs.length === 1)) { e.preventDefault(); pick(rs[Math.max(cur, 0)].dataset.name); }
+    else if (e.key === 'Enter') close();
   });
 });
 /* 기업 요약 접기·펴기 (사용자 12-15): 상태는 브라우저에 기억해 탭을 옮겨도 그대로.
@@ -158,7 +164,7 @@ document.querySelectorAll('[data-more-bar]').forEach(function (w) {  // 긴 목�
   var q = function (k) { return w.querySelector('[data-more-' + k + ']'); };
   function go(n) {
     n = Math.min(n, rs.length); rs.forEach(function (r, i) { r.hidden = i >= n; });
-    q('n').textContent = n + ' / ' + rs.length + '개사'; w.dataset.n = n;
+    q('n').textContent = n + ' / ' + rs.length + q('n').dataset.u; w.dataset.n = n;
     q('step').hidden = q('all').hidden = n === rs.length; q('less').hidden = n <= min;
   }
   w.dataset.n = min;
@@ -216,17 +222,18 @@ document.addEventListener('click', function (e) {  // 시안에서 갈 곳이 �
 });
 document.querySelectorAll('a[href="#"]').forEach(function (a) { if (!a.title && !a.closest('li[title]')) a.title = '시안에서는 연결하지 않음'; });
 document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김: 담아 둔 자료 안에서 + 주주총회 검색
-  var rows = [].slice.call(w.querySelectorAll('tr[data-pg]')), nav = w.querySelector('[data-pager]'), info = w.querySelector('[data-pinfo]'), next = w.querySelector('[data-page-next]');
+  var rows = [].slice.call(w.querySelectorAll('tr[data-pg]')), nav = w.querySelector('[data-pager]'), info = w.querySelector('[data-pinfo]'), next = w.querySelector('[data-page-next]'), prev = w.querySelector('[data-page-prev]');
   var bs = nav ? [].slice.call(nav.querySelectorAll('[data-page]')) : [], cur = 1;
   function show(p) {
     cur = p; rows.forEach(function (r) { r.hidden = +r.dataset.pg !== p; });
     bs.forEach(function (b) { if (+b.dataset.page === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    if (next) next.disabled = p >= bs.length;
+    if (next) next.disabled = p >= bs.length; if (prev) prev.disabled = p < 2;
     if (info) info.textContent = info.dataset.pinfo.replace('#', p);
   }
   function top() { var t = w.querySelector('table'); if (t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' }); }
   bs.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.page); top(); }); });
   if (next) { next.disabled = bs.length < 2; next.addEventListener('click', function () { if (cur < bs.length) { show(cur + 1); top(); } }); }
+  if (prev) prev.addEventListener('click', function () { if (cur > 1) { show(cur - 1); top(); } });
   var f = w.querySelector('[data-find]'); if (!f) return;
   var inp = f.querySelector('input[type=search]'), ds = f.querySelectorAll('input[type=date]'), none = w.querySelector('[data-none]'), d0 = [ds[0].value, ds[1].value];
   inp.addEventListener('ac-pick', find);
@@ -238,6 +245,7 @@ document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김:
     nav.hidden = true; none.hidden = n > 0; info.textContent = bad ? '날짜 확인 필요' : '시안에 담은 ' + info.dataset.have + '건 중 ' + n + '건';
   }
   f.querySelector('[data-find-btn]').addEventListener('click', find);
+  f.querySelector('[data-find-reset]').addEventListener('click', function () { inp.value = ''; ds[0].value = d0[0]; ds[1].value = d0[1]; find(); });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') setTimeout(find, 0); });
   inp.addEventListener('input', function () { if (!inp.value) find(); });  /* 글자를 지우면 목록도 되돌림 */
 });
@@ -246,7 +254,7 @@ document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김:
   var ev = JSON.parse(document.getElementById('cal-ev').textContent);
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function val(v) { return v || '—'; }
-  function show(e) {
+  function show(e, tone) {
     d.querySelector('h2').textContent = e[0];
     d.querySelector('[data-k=sub]').textContent = e[1] + ' · ' + e[2] + ' · 단위 억원, %';
     d.querySelector('[data-k=op]').textContent = val(e[3]); d.querySelector('[data-k=tp]').textContent = val(e[4]);
@@ -261,10 +269,11 @@ document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김:
       });
       box.appendChild(t);
     });
-    if (!e[5].some(function (g) { return g[1].some(function (r) { return r.slice(1).some(Boolean); }); })) box.appendChild(el('p', 'note mt-3', '아직 등록된 컨센서스와 잠정치가 없습니다.'));
+    if (!e[5].some(function (g) { return g[1].some(function (r) { return r.slice(1).some(Boolean); }); })) { box.textContent = ''; box.appendChild(el('p', 'mt-4 rounded-lg bg-surface px-3 py-4 text-[14px] text-ink-2 text-center', '아직 등록된 컨센서스와 잠정치가 없습니다.')); }
+    else box.appendChild(el('p', 'note mt-3', tone ? '달력의 색은 순이익 괴리율 기준(영업이익과 방향이 다를 수 있음)' : '순이익을 비교할 자료가 없어 달력에서 회색으로 보임'));
     d.showModal();
   }
-  document.querySelectorAll('[data-cal-ev]').forEach(function (b) { b.addEventListener('click', function () { show(ev[+b.dataset.calEv]); }); });
+  document.querySelectorAll('[data-cal-ev]').forEach(function (b) { b.addEventListener('click', function () { show(ev[+b.dataset.calEv], !b.closest('.text-ink-2')); }); });
   d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-cal-close]')) d.close(); });
 })();
 document.querySelectorAll('[data-cal-more]').forEach(function (b) {  // 캘린더: 그날 나머지 기업 펼치기
@@ -285,24 +294,49 @@ document.querySelectorAll('[data-cview]').forEach(function (b) {  // 주가 차�
 document.querySelectorAll('[data-fs-pick]').forEach(function (p) {  // Financial Summary 폰: 고른 두 기간만
   var t = p.closest('.fs-pick').nextElementSibling.querySelector('table');
   function go() { var k = +p.value, on = (p.selectedOptions[0].dataset.cols || k + ',' + (k + 1)).split(',').map(Number); t.classList.toggle('pair', k > 0); t.classList.toggle('pair3', k > 0 && on.length > 2); [].forEach.call(t.rows, function (r) { [].forEach.call(r.cells, function (c, i) { c.classList.toggle('off', k > 0 && i > 0 && on.indexOf(i) < 0); }); }); }
-  p.addEventListener('change', go); go();
+  p.addEventListener('change', go); go(); p._go = go;
   p.addEventListener('change', function () {  // (E) 기간을 고르거나 벗어나면 「컨센서스 보기」 단추도 같은 상태로
     if (!p.dataset.est || +p.value === 0) return; var on = p.selectedIndex === +p.dataset.est;
     document.documentElement.classList.toggle('show-est', on); document.querySelectorAll('[data-est-toggle]').forEach(function (o) { o.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('[data-fs-pick][data-est]').forEach(function (o) {  // 다른 하위 탭 · 분기 표도 같은 상태로 (12-22)
+      if (o === p || +o.value === 0) return; var at = o.selectedIndex === +o.dataset.est;
+      if (on !== at) { o.selectedIndex = on ? +o.dataset.est : +o.dataset.dfl; o._go(); }
+    });
   });
 });
+(function () {  // 어닝스모니터 · 주주총회: 좁은 폭에서는 이름 바로 뒤에 핵심 칸 (12-22)
+  var mq = matchMedia('(max-width: 1023.98px)'), ts = [].slice.call(document.querySelectorAll('table[data-lead]'));
+  function set() { ts.forEach(function (t) {
+    var ld = t.dataset.lead.split(',').map(Number);
+    [].forEach.call(t.rows, function (r) {
+      var c = r._c || (r._c = [].slice.call(r.cells)), nm = t._nm || (t._nm = t.classList.contains('pin2') ? 1 : 0);
+      var o = mq.matches ? c.slice(0, nm + 1).concat(ld.map(function (i) { return c[i]; }), c.filter(function (_, i) { return i > nm && ld.indexOf(i) < 0; })) : c;
+      o.forEach(function (x) { r.appendChild(x); });
+    });
+  }); }
+  if (ts.length) { set(); mq.addEventListener('change', set); }
+})();
+document.querySelectorAll('[data-empty-btn]').forEach(function (b) {  // 재무 표: 모든 기간이 빈 줄 보기
+  b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.previousElementSibling.querySelector('table').classList.toggle('show-empty', on); b.textContent = '빈 항목 ' + b.dataset.n + '개 ' + (on ? '숨기기' : '보기'); });
+});
+document.querySelectorAll('[data-expand]').forEach(function (b) {  // 항목 이름을 눌러도 열림
+  var c = b.closest('th, td'); if (b.classList.contains('only-empty')) return; c.style.cursor = 'pointer'; c.addEventListener('click', function (e) { if (e.target !== b) b.click(); });
+});
 document.querySelectorAll('.co-bar > nav, .subtabs').forEach(function (n) {  // 폰: 지금 메뉴가 화면 밖이면 보이는 자리로
+  var w0 = n.clientWidth; new ResizeObserver(function () { if (n.clientWidth === w0) return; w0 = n.clientWidth; var c = n.querySelector('[aria-current="page"], [aria-pressed="true"]'); if (c && n.scrollWidth > w0) n.scrollLeft = c.offsetLeft - (w0 - c.offsetWidth) / 2; }).observe(n);  /* 창을 줄이거나 돌려도 */
   var c = n.querySelector('[aria-current="page"]'); if (c && n.scrollWidth > n.clientWidth) n.scrollLeft = c.offsetLeft - (n.clientWidth - c.offsetWidth) / 2;
 });
 (function () {  // 옆으로 밀 수 있는 표 · 서브메뉴: 더 있는 쪽 끝을 흐리게, 표는 키보드로도 밀 수 있게
-  var els = [].slice.call(document.querySelectorAll('.overflow-x-auto'));
+  var els = [].slice.call(document.querySelectorAll('.overflow-x-auto, .vscroll')).filter(function (x) { return !x.parentNode.classList.contains('vscroll'); });
   function one(x) {
-    var over = x.scrollWidth > x.clientWidth + 2; x.classList.toggle('more', over && x.scrollLeft + x.clientWidth < x.scrollWidth - 2);
+    var over = x.scrollWidth > x.clientWidth + 2, v = x.classList.contains('vscroll'), hp = x.querySelector('table[data-headpin]');
+    if (hp) { x.classList.toggle('hp-fit', !over); x.classList.toggle('hp-box', over); }  /* 재무분석 표 머리글 고정: 다 들어가면 화면에, 옆으로 밀어야 하면 표 칸 안에 */
+    var tall = (v || hp && over) && x.scrollHeight > x.clientHeight + 2; x.classList.toggle('more', over && x.scrollLeft + x.clientWidth < x.scrollWidth - 2);
     if (x.tagName === 'NAV') return;
-    var fs = x.querySelector('table[data-fs]'), pk = fs && x.previousElementSibling.querySelector('select');
+    var fs = x.querySelector('table[data-fs]'), pk = fs && x.previousElementSibling && x.previousElementSibling.querySelector('select');
     if (fs && over && x.clientWidth && !x._at && innerWidth > 767 && +pk.value) { x._at = 1; var h = fs.rows[0].cells; var k0 = +(pk.selectedOptions[0].dataset.cols || pk.value).split(',')[0]; x.scrollLeft = h[k0].offsetLeft - h[0].offsetWidth; }  /* 태블릿: 처음엔 최근 실적이 보이게 */
     var cap = x.querySelector('caption');
-    if (over) { x.tabIndex = 0; x.setAttribute('role', 'region'); x.setAttribute('aria-label', (cap ? cap.textContent : '표') + ', 옆으로 이동'); }
+    if (over || tall) { x.tabIndex = 0; x.setAttribute('role', 'region'); x.setAttribute('aria-label', (cap ? cap.textContent : '표') + (over ? ', 옆으로 이동' : ', 위아래로 이동')); }
     else { x.removeAttribute('tabindex'); x.removeAttribute('role'); x.removeAttribute('aria-label'); }
   }
   els.forEach(function (x) { x.addEventListener('scroll', function () { one(x); }, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { one(x); }); ro.observe(x); if (x.firstElementChild) ro.observe(x.firstElementChild); } else one(x); });
@@ -345,6 +379,7 @@ document.querySelectorAll('[data-toggle]').forEach(function (b) {
   function set(open) {
     box.hidden = !open; b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', name + (open ? ' 닫기' : ' 열기'));
     var o = b.querySelector('[data-open]'), c = b.querySelector('[data-close]'); if (o && c) { o.style.display = open ? 'none' : ''; c.style.display = open ? '' : 'none'; } /* svg 는 hidden 속성이 안 먹음 */
+    if (open && b.dataset.group) { box.style.left = ''; var ov = box.getBoundingClientRect().right - document.documentElement.clientWidth + 16; if (ov > 0 && getComputedStyle(box).position === 'absolute') box.style.left = -ov + 'px'; }  /* 오른쪽 끝 단추: 화면 안으로 당김 (12-22) */
     if (open && box.querySelector('input')) box.querySelector('input').focus();
     if (open && b.dataset.group) document.querySelectorAll('[data-group="' + b.dataset.group + '"]').forEach(function (o) { if (o !== b && o._set) o._set(false); });  /* 같은 묶음은 하나만 열림 (경쟁사 종목 바꾸기) */
   }
