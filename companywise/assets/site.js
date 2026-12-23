@@ -173,13 +173,12 @@ document.querySelectorAll('table[data-sortable]').forEach(function (t) {
       return dir === 'ascending' ? c : -c;
     });
     var paged = t.closest('[data-paged]');
-    var filtering = !!(paged && paged.dataset.filtering === '1');
     rows.forEach(function (r, i) {
       t.tBodies[0].appendChild(r);
       if (r.hasAttribute('data-pg')) r.dataset.pg = String(Math.floor(i / 20) + 1);
       if (more) { r.toggleAttribute('data-more', i >= top); r.hidden = i >= top && more.getAttribute('aria-expanded') !== 'true'; }
     });
-    if (paged && !filtering && paged._show) paged._show(1);
+    if (paged && paged._show) paged._show(1);
     updateSub(th, dir);
     var px = t.closest('section') && t.closest('section').querySelector('[data-sort-proxy]');
     if (px) {
@@ -238,7 +237,7 @@ document.querySelectorAll('[data-more-btn]').forEach(function (b, i) {
     var open = b.getAttribute('aria-expanded') === 'true';
     t.querySelectorAll('tr[data-more]').forEach(function (r) { r.hidden = open; });
     b.setAttribute('aria-expanded', !open);
-    b.textContent = open ? (b.dataset.label || '21곳 모두 보기') : '접기';
+    b.textContent = open ? (b.dataset.label || '21개사 모두 보기') : '접기';
     if (open && t.getBoundingClientRect().top < 0) t.scrollIntoView({block: 'start'});
   });
 });
@@ -283,41 +282,26 @@ document.querySelectorAll('[data-group="dd"]').forEach(function (b) {  // 고르
 document.addEventListener('click', function (e) {  // 갈 곳이 없는 링크(옛 시안 a · b): 화면이 맨 위로 튀지 않게
   var a = e.target.closest('a[href="#"]'); if (a) e.preventDefault();
 });
-document.querySelectorAll('.sel select').forEach(function (sel) {
-  if (sel.querySelectorAll('option:enabled').length === 1) {
-    sel.disabled = true; sel.title = '현재 조건만 볼 수 있습니다';
-  }
-});
-document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김: 담아 둔 자료 안에서 + 주주총회 검색
-  var rows = [].slice.call(w.querySelectorAll('tr[data-pg]')), nav = w.querySelector('[data-pager]'), info = w.querySelector('[data-pinfo]'), next = w.querySelector('[data-page-next]'), prev = w.querySelector('[data-page-prev]');
-  var bs = nav ? [].slice.call(nav.querySelectorAll('[data-page]')) : [], cur = 1;
+document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김: 전체 건수대로 번호를 그리고, 담지 않은 쪽은 「자료 연결 후 표시」 + 주주총회 검색
+  var SIZE = 20, rows = [].slice.call(w.querySelectorAll('tr[data-pg]')), nav = w.querySelector('[data-pager]'), info = w.querySelector('[data-pinfo]'), scr = w.querySelector('.overflow-x-auto'), total = +info.dataset.total, hit = null, wait = null;
   function show(p) {
-    cur = p; rows = [].slice.call(w.querySelectorAll('tr[data-pg]'));
-    rows.forEach(function (r) { r.hidden = +r.dataset.pg !== p; });
-    bs.forEach(function (b) { if (+b.dataset.page === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    if (next) next.disabled = p >= bs.length; if (prev) prev.disabled = p < 2;
-    if (info) info.textContent = info.dataset.pinfo.replace('#', p);
+    var list = [].filter.call(w.querySelectorAll('tr[data-pg]'), function (r) { return !hit || hit.indexOf(r) > -1; }), all = hit ? hit.length : total, pages = Math.ceil(all / SIZE) || 1;
+    var from = (p - 1) * SIZE, need = Math.min(SIZE, all - from), part = list.slice(from, from + SIZE), ok = part.length === need;
+    rows.forEach(function (r) { r.hidden = !ok || part.indexOf(r) < 0; });
+    if (wait) wait.remove(); wait = null; scr.hidden = !ok || !all;
+    if (!ok) { wait = CW.waiting(p + '쪽 · ' + (from + 1).toLocaleString() + '~' + (from + need).toLocaleString() + '번째 자료'); scr.after(wait); }
+    info.textContent = (hit ? '조회 결과 ' + all + '건' : info.dataset.pinfo) + (pages > 1 ? ' · ' + p + ' / ' + pages + '쪽' : '');
+    CW.pager(nav, p, pages, function (n) { show(n); info.tabIndex = -1; info.focus({ preventScroll: true }); if (info.getBoundingClientRect().top < 12) info.scrollIntoView({ block: 'start' }); });
   }
-  w._show = show;
-  function top() {
-    var target = info || w.querySelector('table');
-    target.tabIndex = -1;
-    target.focus({preventScroll: true});
-    if (target.getBoundingClientRect().top < 12) target.scrollIntoView({block: 'start'});
-  }
-  bs.forEach(function (b) { b.addEventListener('click', function () { show(+b.dataset.page); top(); }); });
-  if (next) { next.disabled = bs.length < 2; next.addEventListener('click', function () { if (cur < bs.length) { show(cur + 1); top(); } }); }
-  if (prev) prev.addEventListener('click', function () { if (cur > 1) { show(cur - 1); top(); } });
+  w._show = show; show(1);
   var f = w.querySelector('[data-find]'); if (!f) return;
   var inp = f.querySelector('input[type=search]'), ds = f.querySelectorAll('input[type=date]'), none = w.querySelector('[data-none]'), d0 = [ds[0].value, ds[1].value];
   inp.addEventListener('ac-pick', find);
   function find() {
-    var q = inp.value.trim().toLowerCase(), a = ds[0].value, b = ds[1].value, n = 0, bad = a && b && a > b;
+    var q = inp.value.trim().toLowerCase(), a = ds[0].value, b = ds[1].value, bad = a && b && a > b;
     none.textContent = bad ? '시작일이 종료일보다 늦습니다. 날짜를 확인해 주세요.' : '조건에 맞는 주주총회 일정이 없습니다.';
-    if (!q && a === d0[0] && b === d0[1]) { w.dataset.filtering = '0'; none.hidden = true; nav.hidden = false; show(1); return; }
-    w.dataset.filtering = '1';
-    rows.forEach(function (r) { var ok = r.dataset.q.toLowerCase().indexOf(q) > -1 && (!a || r.dataset.d >= a) && (!b || r.dataset.d <= b); r.hidden = !ok; if (ok) n++; });
-    nav.hidden = true; none.hidden = n > 0; info.textContent = bad ? '날짜 확인 필요' : '조회 결과 ' + n + '건';
+    hit = !q && a === d0[0] && b === d0[1] ? null : rows.filter(function (r) { return !bad && r.dataset.q.toLowerCase().indexOf(q) > -1 && (!a || r.dataset.d >= a) && (!b || r.dataset.d <= b); });
+    none.hidden = !hit || hit.length > 0; show(1); if (bad) info.textContent = '날짜 확인 필요';
   }
   f.querySelector('[data-find-btn]').addEventListener('click', find);
   f.querySelector('[data-find-reset]').addEventListener('click', function () {
