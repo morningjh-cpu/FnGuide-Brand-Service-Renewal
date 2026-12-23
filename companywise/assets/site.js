@@ -5,12 +5,13 @@ document.querySelectorAll('[data-ac]').forEach(function (inp) {
   function hi(name, q) { var i = name.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(name) : esc(name.slice(0, i)) + '<b>' + esc(name.slice(i, i + q.length)) + '</b>' + esc(name.slice(i + q.length)); }
   function close() { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); cur = -1; }
   function mark(k) { var rs = box.querySelectorAll('.rw'); rs.forEach(function (r, i) { r.classList.toggle('is-hover', i === k); r.setAttribute('aria-selected', i === k); }); cur = k; }
-  var src = inp.dataset.ac === 'etf' ? window.CW_ETFS : inp.dataset.ac === 'agm' ? [].map.call(document.querySelectorAll('tr[data-q]'), function (r) { var k = r.dataset.q.indexOf(' '); return [r.dataset.q.slice(k + 1), r.dataset.q.slice(0, k)]; }) : head ? window.CW_STOCKS.concat(window.CW_ETFS.map(function (e) { return [e[0], e[1], 'ETF']; })) : window.CW_STOCKS;  /* 주주총회: 표에 있는 기업만 추천 */
+  var src = inp.dataset.ac === 'etf' ? window.CW_ETFS : inp.dataset.ac === 'agm' ? [].map.call(document.querySelectorAll('tr[data-q]'), function (r) { var k = r.dataset.q.indexOf(' '); return [r.dataset.q.slice(k + 1), r.dataset.q.slice(0, k)]; }) : head ? window.CW_STOCKS.concat(window.CW_ETFS) : window.CW_STOCKS;  /* 주주총회: 표에 있는 기업만 추천 */
   function pick(v) {
     inp.value = v; close(); inp.dispatchEvent(new CustomEvent('ac-pick')); if (!head) return;
     var e = window.CW_ETFS.filter(function (x) { return x[0] === v; })[0], k = e || window.CW_STOCKS.filter(function (x) { return x[0] === v; })[0]; if (!k) return;
-    var own = e ? window.CW_ETFS[0][1] : '005930';  /* 기업은 보던 탭을 유지한 채 종목만 바꿈 */
-    var page = e ? 'c-a-etf.html' : document.documentElement.dataset.own === '005930' ? location.pathname.split('/').pop() : 'c-a.html';
+    if (e) { location.href = e[3]; return; }
+    var own = '005930';  /* 기업은 보던 탭을 유지한 채 종목만 바꿈 */
+    var page = document.documentElement.dataset.own === '005930' ? location.pathname.split('/').pop() : 'c-a.html';
     location.href = page + (k[1] === own ? '' : '?cmp_cd=' + k[1]);
   }
   function draw() {
@@ -238,7 +239,7 @@ document.querySelectorAll('[data-more-btn]').forEach(function (b, i) {
     t.querySelectorAll('tr[data-more]').forEach(function (r) { r.hidden = open; });
     b.setAttribute('aria-expanded', !open);
     b.textContent = open ? (b.dataset.label || '21개사 모두 보기') : '접기';
-    if (open && t.getBoundingClientRect().top < 0) t.scrollIntoView({block: 'start'});
+    if (open && t.getBoundingClientRect().top < (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) t.scrollIntoView({block: 'start'});
   });
 });
 
@@ -291,7 +292,7 @@ document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김:
     if (wait) wait.remove(); wait = null; scr.hidden = !ok || !all;
     if (!ok) { wait = CW.waiting(p + '쪽 · ' + (from + 1).toLocaleString() + '~' + (from + need).toLocaleString() + '번째 자료'); scr.after(wait); }
     info.textContent = (hit ? '조회 결과 ' + all + '건' : info.dataset.pinfo) + (pages > 1 ? ' · ' + p + ' / ' + pages + '쪽' : '');
-    CW.pager(nav, p, pages, function (n) { show(n); info.tabIndex = -1; info.focus({ preventScroll: true }); if (info.getBoundingClientRect().top < 12) info.scrollIntoView({ block: 'start' }); });
+    CW.pager(nav, p, pages, function (n) { show(n); info.tabIndex = -1; info.focus({ preventScroll: true }); if (info.getBoundingClientRect().top < 12 + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) info.scrollIntoView({ block: 'start' }); });
   }
   w._show = show; show(1);
   var f = w.querySelector('[data-find]'); if (!f) return;
@@ -310,46 +311,6 @@ document.querySelectorAll('[data-paged]').forEach(function (w) {  // 쪽 넘김:
   });
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') setTimeout(find, 0); });
   inp.addEventListener('input', function () { if (!inp.value) find(); });  /* 글자를 지우면 목록도 되돌림 */
-});
-(function () {  // 캘린더: 기업명을 누르면 실적 내용 판 (폰 · 키보드에서도)
-  var d = document.querySelector('[data-cal-dlg]'); if (!d) return;
-  var ev = JSON.parse(document.getElementById('cal-ev').textContent);
-  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
-  function val(v) { return v || '—'; }
-  function show(e, tone) {
-    d.querySelector('h2').textContent = e[0];
-    d.querySelector('[data-k=sub]').textContent = e[1] + ' · ' + e[2] + ' · 단위 억원, %';
-    d.querySelector('[data-k=op]').textContent = val(e[3]); d.querySelector('[data-k=tp]').textContent = val(e[4]);
-    var box = d.querySelector('[data-k=tb]'); box.textContent = '';
-    e[5].forEach(function (g) {
-      var t = el('table', 'tbl w-full mt-4'), h = t.createTHead().insertRow(), b = t.createTBody();
-      t.setAttribute('aria-label', e[0] + ' 실적 (' + g[0] + ')');
-      [g[0], '컨센서스', '잠정치', '괴리율 %'].forEach(function (x, i) { var c = el('th', i ? 'r' : '', x); c.scope = 'col'; h.appendChild(c); });
-      g[1].forEach(function (r) {
-        var tr = b.insertRow(), n = el('th', '', r[0]); n.scope = 'row'; tr.appendChild(n);
-        r.slice(1).forEach(function (v, i) { var gap = i === 2 && v; tr.appendChild(el('td', 'r num' + (gap ? (v.charAt(0) === '−' ? ' text-down' : parseFloat(v) > 0 ? ' text-up' : '') : ''), /Yo|Qo/.test(r[0]) && i === 2 ? '' : val(v))); });
-      });
-      box.appendChild(t);
-    });
-    if (!e[5].some(function (g) { return g[1].some(function (r) { return r.slice(1).some(Boolean); }); })) { box.textContent = ''; box.appendChild(el('p', 'mt-4 rounded-lg bg-surface px-3 py-4 text-[14px] text-ink-2 text-center', '아직 등록된 컨센서스와 잠정치가 없습니다.')); }
-    else box.appendChild(el('p', 'note mt-3', tone ? '달력의 색은 순이익 괴리율 기준(영업이익과 방향이 다를 수 있음)' : '순이익을 비교할 자료가 없어 달력에서 회색으로 보임'));
-    d.showModal();
-  }
-  document.querySelectorAll('[data-cal-ev]').forEach(function (b) { b.addEventListener('click', function () { show(ev[+b.dataset.calEv], !b.closest('.text-ink-2')); }); });
-  d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-cal-close]')) d.close(); });
-})();
-document.querySelectorAll('[data-cal-more]').forEach(function (b) {  // 캘린더: 그날 나머지 기업 펼치기
-  b.addEventListener('click', function () {
-    var open = b.getAttribute('aria-expanded') !== 'true';
-    var list = b.closest('ul'), extra = list.querySelectorAll('[data-cal-x]');
-    extra.forEach(function (l) { l.hidden = !open; });
-    b.setAttribute('aria-expanded', open); b.textContent = open ? '접기' : b.dataset.calMore;
-    b.setAttribute('aria-label', b.dataset.day + ' ' + b.textContent);
-    list.scrollTop = 0;
-    if (open && b.matches(':focus-visible')) extra[0].querySelector('button').focus();
-    else if (open) extra[0].scrollIntoView({block: 'nearest'});
-    else if (!open) b.scrollIntoView({block: 'nearest'});
-  });
 });
 document.querySelectorAll('[data-cview]').forEach(function (b) {  // 주가 차트: 수익률 ↔ 주가 3년 (그림·자료·제목 함께)
   b.addEventListener('click', function () {
@@ -416,8 +377,16 @@ document.querySelectorAll('.co-bar > nav, .subtabs').forEach(function (n) {  // 
   }
   function one(x) {
     if (!x.clientWidth && !x.clientHeight) return;
-    var over = x.scrollWidth > x.clientWidth + 2, v = x.classList.contains('vscroll'), hp = x.querySelector('table[data-headpin]');
-    if (hp) { x.classList.toggle('hp-fit', !over); x.classList.toggle('hp-box', over); }  /* 재무분석 표 머리글 고정: 다 들어가면 화면에, 옆으로 밀어야 하면 표 칸 안에 */
+    var over = x.scrollWidth > x.clientWidth + 2, v = x.classList.contains('vscroll'), hp = x.querySelector('table[data-headpin]') || !v && x.querySelector(':scope > table.tbl > thead') && x.querySelector('table.tbl');
+    if (hp && !hp.hasAttribute('data-headpin')) {  /* 긴 표만 (사용자 12-23 「작은 영역은 스티키 하지마」): 600px 넘게 길 때. 펼치거나 걸러서 길이가 바뀌면 다시 정함 */
+      var pin = hp.offsetHeight > (hp.hasAttribute('data-toppin') ? 580 : 600);
+      hp.toggleAttribute('data-toppin', pin);
+      if (!pin) { x.classList.remove('hp-fit', 'hp-box'); hp.tHead.querySelectorAll('th,td').forEach(function (c) { c.style.top = ''; }); hp = null; }
+    }
+    if (hp) {  /* 긴 표 머리글 고정: 다 들어가면 화면 맨 위(요약 띠가 있으면 그 아래)에, 옆으로 밀어야 하면 표 칸 안에 */
+      x.classList.toggle('hp-fit', !over); x.classList.toggle('hp-box', over);
+      for (var y = 0, i = 0; i < hp.tHead.rows.length; i++) { if (i) [].forEach.call(hp.tHead.rows[i].cells, function (c) { c.style.top = 'calc(var(--pin-top, 0px) + ' + y + 'px)'; }); y += hp.tHead.rows[i].offsetHeight; }  /* 두 줄 머리글: 둘째 줄은 첫 줄 아래에 */
+    }
     var tall = (v || hp && over) && x.scrollHeight > x.clientHeight + 2;
     x.classList.toggle('more', over && x.scrollLeft + x.clientWidth < x.scrollWidth - 2);
     if (x.matches('nav, .subtabs')) {
@@ -450,8 +419,17 @@ document.querySelectorAll('.co-bar > nav, .subtabs').forEach(function (n) {  // 
       }
     }
   }
-  els.forEach(function (x) { x.addEventListener('scroll', function () { one(x); }, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { one(x); }); ro.observe(x); if (x.firstElementChild) ro.observe(x.firstElementChild); } else one(x); });
+  els.forEach(function (x) { x.addEventListener('scroll', function () { one(x); }, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { one(x); }); ro.observe(x); if (x.firstElementChild) ro.observe(x.firstElementChild); } one(x); });
   addEventListener('cw-relayout', function () { els.forEach(one); });
+})();
+(function () {  // 위에 붙는 기업 요약 띠 (사용자 12-23): 서브메뉴 줄이 화면 위로 다 지나가면 나타남. 표 머리글은 띠 바로 아래에 붙음(--co-top)
+  var st = document.querySelector('[data-co-stick]'), bar = document.querySelector('.co-bar'), root = document.documentElement, on = null; if (!st || !bar) return;
+  function chk() {
+    var v = bar.getBoundingClientRect().bottom <= 0; if (v === on) return; on = v;
+    if (!v && st.contains(document.activeElement)) document.activeElement.blur();
+    st.inert = !v; root.classList.toggle('co-on', v);
+  }
+  addEventListener('scroll', chk, { passive: true }); addEventListener('resize', chk); chk();
 })();
 document.addEventListener('click', function (e) {  // 바깥 누르면 목록 닫힘
   document.querySelectorAll(':is([data-group="dd"], [data-group="peer"], [data-group="mobile"])[aria-expanded="true"]').forEach(function (b) { var box = document.getElementById(b.dataset.toggle); if (!b.contains(e.target) && !box.contains(e.target)) b._set(false); });

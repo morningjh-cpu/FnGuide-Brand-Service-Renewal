@@ -21,12 +21,16 @@
       var part = rows.slice((p.page - 1) * p.size, p.page * p.size);
       return { total: t.all, page: p.page, size: p.size, rows: part, wait: !part.length && p.page <= Math.ceil(t.all / p.size) };
     });
+    if (name === 'calendar') return load(name).then(function (d) {
+      var o = {}; Object.keys(d.days).forEach(function (k) { if (k >= p.from && k <= p.to) o[k] = d.days[k]; }); return { days: o };
+    });
     return load(name).then(function (d) { return { total: d.rows.length, page: p.page, size: p.size, rows: d.rows.slice((p.page - 1) * p.size, p.page * p.size) }; });
   };
   var qs = new URLSearchParams(location.search), force = qs.get('cw');  /* ?cw=loading · empty · error : 상태 화면 확인용 */
   CW.query = function (name, params) {
     if (force === 'loading') return new Promise(function () {});
     if (force === 'error') return Promise.reject(new Error('forced'));
+    if (force === 'empty' && name === 'calendar') { var o = {}; for (var t = new Date(params.from + 'T12:00'), z = new Date(params.to + 'T12:00'); t <= z; t.setDate(t.getDate() + 1)) o[t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2)] = { n: 0, up: 0, down: 0, ev: [] }; return Promise.resolve({ days: o }); }
     if (force === 'empty') return Promise.resolve({ total: 0, page: 1, size: params.size, rows: [] });
     return CW.provider(name, params);
   };
@@ -87,7 +91,7 @@
           put(null); var n = fill(r); if (n === false) return;
           if (r.wait) { put(CW.waiting(v.what || '', r.total ? null : none && none.actions[0].click)); nav.hidden = !r.total; n = 1; }
           if (!n) { info.textContent = ''; put(CW.state('empty', none)); }
-          if (focus) { info.tabIndex = -1; info.focus({ preventScroll: true }); if (info.getBoundingClientRect().top < 12) info.scrollIntoView({ block: 'start' }); }
+          if (focus) { info.tabIndex = -1; info.focus({ preventScroll: true }); if (info.getBoundingClientRect().top < 12 + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) info.scrollIntoView({ block: 'start' }); }
           dispatchEvent(new Event('cw-relayout'));
         }).catch(function () {
           clearTimeout(t); if (me !== seq) return;
@@ -178,13 +182,14 @@
     var hit = (window.CW_STOCKS || []).concat(window.CW_ETFS || []).filter(function (s) { return s[1] === code || nm && s[0] === nm; })[0];
     if (hit) { nm = hit[0]; code = hit[1]; }
     if (!(code && code !== own) && !(nm && !code)) return false;
-    var tab = document.querySelector('.co-bar a[aria-current]'), what = tab ? tab.textContent.trim() : 'ETF/ETN', known = !!nm;
+    if (hit && hit[3]) { location.replace(hit[3]); return true; }  /* ETF · ETN 은 종목마다 자기 쪽 */
+    var tab = document.querySelector('.co-bar a[aria-current]'), what = tab ? tab.textContent.trim() : 'ETF/ETN', known = !!nm, co = tab && !document.querySelector('[href="c-a-etn.html"]');  /* co = 기업모니터 탭 */
     var hero = el('section', 'cw-hero'), in_ = el('div', 'cw-hero-in'), h1 = el('h1', '', nm || '종목을 찾을 수 없습니다'); hero.appendChild(in_); in_.appendChild(h1);
     if (code) h1.appendChild(el('span', 'num', code));
-    main.querySelectorAll('[data-co-phone],[data-co-full],[data-co-mini],[data-co-toggle]').forEach(function (n) { n.remove(); });
+    main.querySelectorAll('[data-co-phone],[data-co-full],[data-co-mini],[data-co-toggle],[data-co-stick]').forEach(function (n) { n.remove(); });
     main.insertBefore(hero, main.firstChild);
-    document.querySelectorAll('.co-bar nav a').forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + location.search; });
-    document.title = (nm || code) + ' - ' + what + (tab ? ' - 기업모니터' : '') + ' | CompanyWise';
+    if (co) document.querySelectorAll('.co-bar nav a').forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + location.search; });
+    document.title = (nm || code) + ' - ' + what + (co ? ' - 기업모니터' : '') + ' | CompanyWise';
     var fr = document.querySelector('[data-dart]');
     if (fr && known && code) { fr.dataset.dart = code; return true; }  /* 금감원공시는 종목코드만 바꾸면 됨 */
     var body = document.querySelector('[data-cw-body]'); body.textContent = '';
@@ -210,7 +215,7 @@
   }
 
   var gone = other();
-  if (!gone && force && document.querySelector('[data-cw-body]') && !document.querySelector('[data-cw-list],[data-cw-rank],[data-dart]')) {
+  if (!gone && force && document.querySelector('[data-cw-body]') && !document.querySelector('[data-cw-list],[data-cw-rank],[data-cw-cal],[data-dart]')) {
     var b = document.querySelector('[data-cw-body]'); b.textContent = '';
     b.appendChild(CW.state(force, force === 'error' ? { actions: [{ label: '다시 시도', click: function () { location.search = ''; } }] } : { lines: 10 }));
   }
