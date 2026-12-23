@@ -419,7 +419,7 @@ document.querySelectorAll('.co-bar > nav, .subtabs').forEach(function (n) {  // 
       }
     }
   }
-  els.forEach(function (x) { x.addEventListener('scroll', function () { one(x); }, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { one(x); }); ro.observe(x); if (x.firstElementChild) ro.observe(x.firstElementChild); } one(x); });
+  els.forEach(function (x) { x.addEventListener('scroll', function () { one(x); }, { passive: true }); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { cancelAnimationFrame(x._raf); x._raf = requestAnimationFrame(function () { one(x); }); }); ro.observe(x); if (x.firstElementChild) ro.observe(x.firstElementChild); } one(x); });
   addEventListener('cw-relayout', function () { els.forEach(one); });
 })();
 (function () {  // 위에 붙는 기업 요약 띠 (사용자 12-23): 서브메뉴 줄이 화면 위로 다 지나가면 나타남. 표 머리글은 띠 바로 아래에 붙음(--co-top)
