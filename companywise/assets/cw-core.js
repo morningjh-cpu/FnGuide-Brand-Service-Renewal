@@ -16,10 +16,12 @@
   CW.provider = function (name, p) {
     if (name === 'rank') return load('rank-' + p.gubun).then(function (d) {
       var t = d.sets[[p.sec, p.sch, p.fin].join('|')], rows = t && t.rows; if (!t) return { total: 0, rows: [], wait: true };  /* wait: 아직 담지 않은 자료 */
-      var i = p.sort + 2, m = p.dir === 'asc' ? 1 : -1;  /* 담아 둔 줄 안에서 정렬. 빈값은 늘 맨 아래 */
+      if (t.rows.length < t.all && (p.sort !== 1 || p.dir !== 'desc')) return { total: t.all, page: p.page, size: p.size, rows: [], wait: true, order: true };  /* 앞부분만 담은 조건은 다시 줄 세우면 순위가 틀림 */
+      var i = p.sort + 2, m = p.dir === 'asc' ? 1 : -1;  /* 전체를 담은 조건만 정렬. 빈값은 늘 맨 아래 */
       rows = rows.slice().sort(function (a, b) { var x = a[i], y = b[i]; return x == null ? y == null ? 0 : 1 : y == null ? -1 : (x - y) * m; });
       var part = rows.slice((p.page - 1) * p.size, p.page * p.size);
-      return { total: t.all, page: p.page, size: p.size, rows: part, wait: !part.length && p.page <= Math.ceil(t.all / p.size) };
+      var top = rows.reduce(function (m, r) { return r[i] > m ? r[i] : m; }, 0);  /* 1위 값: 막대 길이의 기준 */
+      return { total: t.all, page: p.page, size: p.size, top: top, rows: part, wait: !part.length && p.page <= Math.ceil(t.all / p.size) };
     });
     if (name === 'calendar') return load(name).then(function (d) {
       var o = {}; Object.keys(d.days).forEach(function (k) { if (k >= p.from && k <= p.to) o[k] = d.days[k]; }); return { days: o };
@@ -67,15 +69,19 @@
       var x = el('button', cur !== undefined ? 'cw-pg' : 'cw-pg-t', t); x.type = 'button'; if (lab) x.setAttribute('aria-label', lab);
       if (cur) x.setAttribute('aria-current', 'page'); x.disabled = p < 1 || p > pages; x.addEventListener('click', function () { if (p !== page) go(p); }); nav.appendChild(x);
     }
+    var few = matchMedia('(max-width: 767.98px)').matches;  /* 폰: 번호가 늘 한 줄 */
+    nav._again = function () { CW.pager(nav, page, pages, go); };
     b('‹ 이전', page - 1);
     var last = 0;
     for (var i = 1; i <= pages; i++) {
-      if (i !== 1 && i !== pages && Math.abs(i - page) > (page < 3 || page > pages - 2 ? 3 : 2)) continue;
+      if (i !== 1 && i !== pages && Math.abs(i - page) > (few ? (page < 3 ? 3 - page : page > pages - 2 ? page - pages + 2 : 0) : page < 3 || page > pages - 2 ? 3 : 2)) continue;
       if (i - last > 1) nav.appendChild(el('span', 'cw-pg-gap', '…'));
       b(String(i), i, i + '쪽', i === page); last = i;
     }
     b('다음 ›', page + 1);
   };
+
+  matchMedia('(max-width: 767.98px)').addEventListener('change', function () { document.querySelectorAll('.cw-pager').forEach(function (n) { if (n._again && !n.hidden) n._again(); }); });
 
   /* 표 한 개의 상태 바꾸기: 불러오는 중 → 표 · 자료 없음 · 오류. 늦게 온 이전 답은 버림. fill(답) 이 0 을 돌려주면 자료 없음, false 면 그대로 */
   CW.view = function (w) {
@@ -89,7 +95,7 @@
         ask().then(function (r) {
           clearTimeout(t); if (me !== seq) return;
           put(null); var n = fill(r); if (n === false) return;
-          if (r.wait) { put(CW.waiting(v.what || '', r.total ? null : none && none.actions[0].click)); nav.hidden = !r.total; n = 1; }
+          if (r.wait) { put(CW.waiting(v.what || '', r.order ? v.back : r.total ? null : none && none.actions[0].click)); nav.hidden = !r.total || !!r.order; n = 1; }
           if (!n) { info.textContent = ''; put(CW.state('empty', none)); }
           if (focus) { info.tabIndex = -1; info.focus({ preventScroll: true }); if (info.getBoundingClientRect().top < 12 + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) info.scrollIntoView({ block: 'start' }); }
           dispatchEvent(new Event('cw-relayout'));
@@ -103,6 +109,10 @@
   };
 
   /* 짧은 알림 */
+  CW.keep = function (k, v) {  /* 고른 조건 하나를 주소에 */
+    var p = new URLSearchParams(location.search); if (v) p.set(k, v); else p.delete(k);
+    try { history.replaceState(history.state, '', location.pathname + (String(p) ? '?' + p : '') + location.hash); } catch (e) { /* 파일로 열어 주소를 못 바꾸는 브라우저 */ }
+  };
   CW.toast = function (text) {
     var t = document.querySelector('.cw-toast') || document.body.appendChild(el('div', 'cw-toast')); t.setAttribute('role', 'status');
     t.textContent = text; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 2200);
@@ -110,13 +120,13 @@
   /* 자료를 담지 않은 조건: 고르면 그 조건이 걸리는 묶음을 「자료 연결 후 표시」로 바꾸고, 처음 값으로 돌아오면 되살림.
      묶음 = 같은 카드의 제목 줄 아래, 카드에 표 · 차트가 없으면 뒤따르는 카드 전부, 띠 제목이면 다음 띠 전까지. 개발 때는 여기서 CW.query 를 부름 */
   function demo() {
-    var body = document.querySelector('[data-cw-body]'), Q = '.sel select:not([name]):not([data-fs-pick]), [data-demo], .date-pair input, [data-group=peer]', reg = [];
+    var body = document.querySelector('[data-cw-body]'), Q = '.sel select:not([name]):not([data-fs-pick]), [data-demo], [data-group=peer]', reg = [], url = new URLSearchParams(location.search);
     if (!body) return;
     function up(e, p) { while (e.parentNode !== p) e = e.parentNode; return e; }
     function ctrl(e) {
-      if (e.matches('[data-group=peer]')) { var c0 = e.querySelector('.num').textContent, h0 = e.innerHTML; return { el: e, same: function () { return e.querySelector('.num').textContent === c0; }, text: function () { return e.textContent.trim().replace(/\d{6}.*$/, ''); }, reset: function () { e.innerHTML = h0; } }; }
-      if (e.matches('[aria-pressed]')) { var g = e.parentNode, on = function () { return [].filter.call(g.children, function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0]; }, b0 = on(); return { el: g, same: function () { return on() === b0; }, text: function () { return on().textContent.trim(); }, reset: function () { [].forEach.call(g.children, function (b) { if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', b === b0); }); } }; }
-      var v0 = e.value; return { el: e, same: function () { return e.value === v0 || v0 === '주재무제표' && e.value === 'K-IFRS(연결)'; }, text: function () { return e.type === 'date' ? e.value.replace(/-/g, '.') : e.selectedOptions[0].text; }, reset: function () { e.value = v0; } };
+      if (e.matches('[data-group=peer]')) { var c0 = e.querySelector('.num').textContent, h0 = e.innerHTML; return { el: e, get: function () { return e.querySelector('.num').textContent; }, set: function (v) { swap(e, v); }, same: function () { return e.querySelector('.num').textContent === c0; }, text: function () { return e.textContent.trim().replace(/\d{6}.*$/, ''); }, reset: function () { e.innerHTML = h0; } }; }
+      if (e.matches('[aria-pressed]')) { var g = e.parentNode, on = function () { return [].filter.call(g.children, function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0]; }, b0 = on(); return { el: g, key: g.dataset.key, get: function () { return [].indexOf.call(g.children, on()); }, set: function (v) { if (g.children[v]) [].forEach.call(g.children, function (b, i) { if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', i === +v); }); }, same: function () { return on() === b0; }, text: function () { return on().textContent.trim(); }, reset: function () { [].forEach.call(g.children, function (b) { if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', b === b0); }); } }; }
+      var v0 = e.value; return { el: e, get: function () { return e.selectedIndex; }, set: function (v) { if (e.options[v]) e.selectedIndex = v; }, raw: function () { return e.value !== v0; }, same: function () { return e.value === v0 || v0 === '주재무제표' && e.value === 'K-IFRS(연결)'; }, text: function () { return e.selectedOptions[0].text; }, reset: function () { e.value = v0; } };
     }
     body.querySelectorAll(Q).forEach(function (e) {
       if (e.closest('[data-find]') || reg.some(function (r) { return r.ctrls.some(function (c) { return c.el === e.parentNode; }); })) return;
@@ -131,25 +141,37 @@
       var ch = r.ctrls.filter(function (c) { return !c.same(); }), off = ch.length > 0, sub = r.head.querySelector('h2 > span + span');
       r.els.forEach(function (n) { n.classList.toggle('cw-off', off); }); if (sub) sub.classList.toggle('cw-off', off);
       if (r.note) r.note.remove(); r.note = null;
-      if (off) { r.note = CW.waiting(ch.map(function (c) { return c.text(); }).join(' · '), function () { r.ctrls.forEach(function (c) { c.reset(); }); draw(r); }); r.els[0].before(r.note); }
+      if (off) {
+        var ex = [].map.call(r.head.querySelectorAll('.seg'), function (g) { return r.ctrls.some(function (c) { return c.el === g; }) ? null : g.querySelector('[aria-pressed=true]'); }).filter(Boolean);  /* 함께 걸린 다른 단추(항목 · 방향)도 안내에 */
+        r.note = CW.waiting(ch.map(function (c) { return c.text(); }).concat(ex.map(function (b) { return b.textContent.trim(); })).join(' · '), function () { r.ctrls.forEach(function (c) { c.reset(); }); r.head.querySelectorAll('.seg[data-key]').forEach(function (g) { if (g._b0 && g._b0.getAttribute('aria-pressed') !== 'true') g._b0.click(); }); draw(r); keep(); }); r.els[0].before(r.note);
+      }
       dispatchEvent(new Event('cw-relayout'));
     }
-    function hit(el) { reg.forEach(function (r) { if (r.ctrls.some(function (c) { return c.el === el; })) draw(r); }); }
+    /* 고른 조건을 주소에 남겨 새로 고쳐도 그대로. data-key 가 있는 묶음은 site.js 가 맡음 */
+    var all = []; reg.forEach(function (r) { r.ctrls.forEach(function (c) { if (!c.key) { c.k = 'c' + (all.length + 1); all.push(c); } }); });
+    function keep() {
+      var p = new URLSearchParams(location.search); all.forEach(function (c) { if (c.raw ? c.raw() : !c.same()) p.set(c.k, c.get()); else p.delete(c.k); });
+      try { history.replaceState(history.state, '', location.pathname + (String(p) ? '?' + p : '') + location.hash); } catch (e) { /* 파일로 열어 주소를 못 바꾸는 브라우저 */ }
+    }
+    function swap(btn, code) {  /* 경쟁사 비교 종목 바꾸기 */
+      var k = window.CW_STOCKS.filter(function (s) { return s[1] === code; })[0]; if (!k) return;
+      [].forEach.call(btn.childNodes, function (n) { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = k[0]; }); btn.querySelector('.num').textContent = k[1]; btn.setAttribute('aria-label', k[0] + ' 비교 종목 바꾸기 열기');
+    }
+    function hit(el) { reg.forEach(function (r) { if (r.ctrls.some(function (c) { return c.el === el; })) draw(r); }); keep(); }
+    all.forEach(function (c) { var v = url.get(c.k); if (v != null && /^\d{1,6}$/.test(v)) c.set(v); }); reg.forEach(function (r) { if (r.ctrls.some(function (c) { return !c.same(); })) draw(r); });
+    document.addEventListener('click', function (e) { var g = e.target.closest('.seg [aria-pressed]'); if (g) setTimeout(function () { reg.forEach(function (r) { if (r.note && r.head.contains(g)) draw(r); }); }, 0); });
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-cw-excel]')) { CW.toast('엑셀 파일을 내려받습니다.'); return; }
       var b = e.target.closest('[aria-pressed]'), g = b && b.parentNode; if (!b || !g.querySelector(':scope > [data-demo]') || b.getAttribute('aria-pressed') === 'true') return;
       [].forEach.call(g.children, function (o) { if (o.hasAttribute('aria-pressed')) o.setAttribute('aria-pressed', o === b); }); hit(g);
     });
     document.addEventListener('change', function (e) {
-      var p = e.target.closest('.date-pair'), d = p && p.querySelectorAll('input');
-      if (d && d[0].value && d[1].value && d[0].value > d[1].value) { CW.toast('시작일이 종료일보다 늦습니다.'); return; }
-      hit(e.target);
+      if (e.target.closest('[data-find], [data-nav-head]')) return; hit(e.target);
     });
     document.querySelectorAll('[id^=peer-] [data-ac]').forEach(function (i) {  /* 경쟁사 비교 종목 바꾸기 */
       i.addEventListener('ac-pick', function () {
         var box = i.closest('[id^=peer-]'), btn = document.querySelector('[data-toggle="' + box.id + '"]'), k = window.CW_STOCKS.filter(function (s) { return s[0] === i.value; })[0]; if (!k) return;
-        [].forEach.call(btn.childNodes, function (n) { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = k[0]; }); btn.querySelector('.num').textContent = k[1];
-        i.value = ''; btn._set(false); btn.setAttribute('aria-label', k[0] + ' 비교 종목 바꾸기 열기'); hit(btn);
+        swap(btn, k[1]); i.value = ''; btn._set(false); btn.setAttribute('aria-label', k[0] + ' 비교 종목 바꾸기 열기'); hit(btn);
       });
     });
   }

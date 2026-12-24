@@ -1,6 +1,6 @@
 /* 랭킹정보 3쪽 (plan/phase-3/07 2단계). 조건 → 주소 → CW.query('rank', 조건) → 표
    조건: gubun 1 시장별 · 2 업종별 · 3 지표별 / sec 업종 코드 / sch 지표 1~7 / fin 재무구분 / sort 지표 칸 1~ / dir desc · asc / page
-   답: { total 전체 건수, rows: [코드, 기업명, 결산연월, 지표…, 주재무제표] }. */
+   답: { total 전체 건수, top 정렬한 지표의 가장 큰 값(막대 기준), rows: [코드, 기업명, 결산연월, 지표…, 주재무제표] }. */
 (function () {
   var w = document.querySelector('[data-cw-rank]'); if (!w) return;
   var G = +w.dataset.cwRank, SIZE = 20, DEF = { fin: 'MAIN', sec: G === 1 ? 'IKS001' : 'G0', sch: G === 3 ? '0' : '1', sort: '1', dir: 'desc', page: '1' };
@@ -48,26 +48,29 @@
     });
     sub.textContent = c[S.sort - 1] + (S.dir === 'asc' ? ' 작은 순' : ' 큰 순') + ' · 최근 결산 기준 · 단위 ' + SCH[S.sch][1];
   }
-  function row(r, no) {
+  function row(r, no, top) {
     var tr = tpl.cloneNode(true), c = SCH[S.sch][2], n = c.length, a = tr.cells[1].querySelector('a');
     tr.cells[0].textContent = no; a.textContent = r[1]; a.href = 'c-a.html' + (r[0] === '005930' ? '' : '?cmp_cd=' + encodeURIComponent(r[0]));
     for (var i = 0; i < n; i++) {
       var td = tr.cells[i + 2], v = r[i + 3], t = num(v, i), sg = /증가율|상승률|괴리율/.test(c[i]) && t !== '—', s = document.createElement('span');
       s.className = 'num' + (t === '—' ? ' text-ink-3' : v < 0 ? ' text-neg' : '');
-      s.textContent = t === '—' ? t : (v < 0 ? '−' : sg ? '+' : '') + t; td.textContent = ''; td.appendChild(s); td.style.fontWeight = i + 1 === +S.sort ? 600 : '';
+      s.textContent = t === '—' ? t : (v < 0 ? '−' : sg ? '+' : '') + t; td.textContent = ''; td.appendChild(s); var on = i + 1 === +S.sort; td.style.fontWeight = on ? 600 : ''; td.classList.toggle('rk-on', on);
+      if (on && top > 0 && t !== '—') { var k = document.createElement('span'), f = document.createElement('i'); k.className = 'rk-bar'; k.setAttribute('aria-hidden', 'true'); f.style.width = Math.max(0, Math.min(100, v / top * 100)) + '%'; k.appendChild(f); td.appendChild(k); }
     }
     tr.cells[n + 2].textContent = r[n + 3]; return tr;
   }
   function draw(focus) {
     sel.fin.value = S.fin; if (sel.sec) sel.sec.value = S.sec;
     segs.forEach(function (b) { b.setAttribute('aria-pressed', S[b.dataset.cwSet] === b.dataset.v); });
-    view.what = [S.fin === 'MAIN' ? '' : sel.fin.selectedOptions[0].text, sel.sec ? sel.sec.selectedOptions[0].text : S.sec === 'IKS001' ? 'KOSPI' : 'KOSDAQ', S.sch === '0' ? '' : SCH[S.sch][0], +S.page > 1 ? S.page + '쪽' : ''].filter(Boolean).join(' · ');
+    view.what = [S.fin === 'MAIN' ? '' : sel.fin.selectedOptions[0].text, sel.sec ? sel.sec.selectedOptions[0].text : S.sec === 'IKS001' ? 'KOSPI' : 'KOSDAQ', S.sch === '0' ? '' : SCH[S.sch][0], +S.page > 1 ? S.page + '쪽' : '', S.sort === '1' && S.dir === 'desc' ? '' : SCH[S.sch][2][S.sort - 1] + (S.dir === 'asc' ? ' 작은 순' : ' 큰 순')].filter(Boolean).join(' · ');
+    view.back = function () { change({ sort: '1', dir: 'desc' }, true); };
     view.run(function () { return CW.query('rank', params()); }, function (r) {
       var pages = Math.ceil(r.total / SIZE) || 1;
       if (r.total && +S.page > pages) { S.page = String(pages); draw(focus); return false; }
       head(); xls.disabled = !r.rows.length;
       view.info(!r.total ? '' : '총 ' + r.total.toLocaleString() + '개사' + (pages > 1 ? ' · ' + S.page + ' / ' + pages + '쪽' : ''));
-      tb.textContent = ''; r.rows.forEach(function (x, i) { tb.appendChild(row(x, (S.page - 1) * SIZE + i + 1)); });
+      var top = r.rows.some(function (x) { return x[+S.sort + 2] < 0; }) ? 0 : r.top;  /* 음수가 섞인 쪽은 막대 없음 */
+      tb.textContent = ''; r.rows.forEach(function (x, i) { tb.appendChild(row(x, (S.page - 1) * SIZE + i + 1, top)); });
       view.pager(+S.page, pages, function (p) { S.page = String(p); write(); draw(true); });
       return r.total;
     }, focus, { text: '재무구분' + (G === 1 ? '이나 시장' : '이나 업종') + '을 바꿔 보세요.', actions: [{ label: '처음 조건으로', click: function () { change(DEF, true); } }] });
